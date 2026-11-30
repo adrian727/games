@@ -10,3 +10,5 @@ this repo's `main` branch as it is, so pushing is deploying.
   it in step with `GAMES.md`.
 - `404.html` — the not-found page for the whole site.
 - `CNAME`, `.nojekyll` — the custom domain, and "serve files as they are".
+- `CLAUDE.md` — notes for Claude Code: deploying, the public repo, the rules
+  every game follows, and how to check changes.
