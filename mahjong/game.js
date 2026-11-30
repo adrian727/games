@@ -13,7 +13,9 @@ const STRINGS = {
     full: 'Full game', fullDesc: 'Four rounds: East, South, West, North',
     level: 'Computer players:', easy: 'Easy', normal: 'Normal', howTo: 'How to play', faanTable: 'Faan table', ok: 'Got it',
     stats: 'Games played: {n} · finished first: {w}',
-    names: ['You', 'Ming', 'Fong', 'Keung'], winds: ['East', 'South', 'West', 'North'],
+    // Opponents' names: each new game picks three of these (same index in each language).
+    you: 'You', pool: ['Ming', 'Fong', 'Keung', 'Chun', 'Wah', 'Ling', 'Kit', 'Mei', 'Fai', 'Sze', 'Wai', 'Yan', 'Ho', 'Kei', 'Shan', 'Lun'],
+    winds: ['East', 'South', 'West', 'North'],
     roundTitle: '{w} round · hand {n}', roundOnly: '{w} round', handN: 'Hand {n}', left: '{n} tiles left', dealer: 'Dealer',
     yourTurn: 'Your turn: tap a tile twice to discard it', discardNow: 'Now discard a tile',
     tapAgain: 'Tap the tile again, or press Discard', waiting: '{name} is playing…',
@@ -51,7 +53,8 @@ const STRINGS = {
     full: '四圈', fullDesc: '東南西北，打足四圈',
     level: '電腦玩家：', easy: '容易', normal: '普通', howTo: '玩法', faanTable: '番數表', ok: '知道了',
     stats: '已玩 {n} 場・第一名 {w} 次',
-    names: ['你', '阿明', '阿芳', '阿強'], winds: ['東', '南', '西', '北'],
+    you: '你', pool: ['阿明', '阿芳', '阿強', '阿珍', '阿華', '阿玲', '阿傑', '阿美', '阿輝', '阿詩', '阿偉', '阿欣', '阿豪', '阿琪', '阿珊', '阿倫'],
+    winds: ['東', '南', '西', '北'],
     roundTitle: '{w}風圈・第 {n} 局', roundOnly: '{w}風圈', handN: '第 {n} 局', left: '尚餘 {n} 張', dealer: '莊',
     yourTurn: '輪到你：點兩下打出一張牌', discardNow: '請打出一張牌',
     tapAgain: '再點一下，或按「打出」', waiting: '{name} 出牌中…',
@@ -96,7 +99,13 @@ function t(k, vars) {
   return s;
 }
 const faanName = k => STRINGS[lang].faan[k] || STRINGS.en.faan[k] || k;
-const nameOf = s => t('names')[s];
+// G.names: the pool indices of seats 1-3, picked per game (games saved before that use the first three).
+const nameOf = s => s === 0 ? t('you') : t('pool')[((G && G.names) || [0, 1, 2])[s - 1]];
+function pickNames() {
+  const idx = STRINGS.en.pool.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return idx.slice(0, 3);
+}
 function applyStaticText() {
   document.documentElement.lang = lang === 'zh-Hant' ? 'zh-Hant' : 'en';
   document.title = t('title');
@@ -488,6 +497,7 @@ function show(id) {
 function newGame(rounds) {
   stopGame();
   G = L.newGame({ rounds, level });
+  G.names = pickNames();
   startPlaying();
 }
 function startPlaying() {
