@@ -663,7 +663,7 @@ function frame() {
 
 function layout() {
   const wrap = $('#boardWrap'), w = wrap.clientWidth, h = wrap.clientHeight;
-  if (!w || !h) return;
+  if (!w || !h) return 0;
   S = Math.max(8, Math.min(w / (1.5 * COLS + .5), h / (SQ3 * (ROWS + .5))));
   H = S * SQ3;
   BW = S * (1.5 * COLS + .5); BH = H * (ROWS + .5);
@@ -671,7 +671,18 @@ function layout() {
   canvas.style.width = BW + 'px'; canvas.style.height = BH + 'px';
   canvas.width = Math.round(BW * dpr); canvas.height = Math.round(BH * dpr);
   if (!G.busy) snapAll();
+  return S;
 }
+// Stack the top bar and HUD above the board, or put them in a column beside it (#game.side),
+// whichever gives the bigger hexes.
+function pickLayout() {
+  if (!onGameScreen()) return;
+  const g = $('#game');
+  g.classList.remove('side'); const stacked = layout();
+  g.classList.add('side'); const beside = layout();
+  if (beside <= stacked * 1.03) { g.classList.remove('side'); layout(); }
+}
+window.addEventListener('resize', pickLayout);
 
 // ---------- input ----------
 function pick(x, y) {
@@ -745,7 +756,7 @@ function startGame(mode) {
   $('#gameTitle').textContent = t(mode);
   if (location.hash !== '#' + mode) history.replaceState(null, '', '#' + mode);
   show('game');
-  layout();
+  pickLayout();
   newBoard();
   updateHud();
 }

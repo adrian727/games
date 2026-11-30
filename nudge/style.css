@@ -1,4 +1,7 @@
 * { box-sizing: border-box; }
+/* Everything is sized in rem, and the root size grows with the screen, so text and buttons stay big
+   (the players include older people). The board fills #boardWrap (game.js: fitBoard). */
+html { font-size: clamp(17px, calc(12px + 1.6vmin), 30px); }
 html, body { margin: 0; height: 100%; height: 100dvh; overscroll-behavior: none; }
 body {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -12,39 +15,39 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .hidden { display: none !important; }
 
 #app { height: 100%; display: flex; justify-content: center; }
-.screen { width: 100%; max-width: 560px; height: 100%; display: flex; flex-direction: column; align-items: center;
-  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+.screen { width: 100%; max-width: 40rem; height: 100%; display: flex; flex-direction: column; align-items: center;
+  padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left)); }
 
 /* Menu */
-#menu { position: relative; overflow-y: auto; justify-content: safe center; gap: 14px; }
-.logo { font-size: clamp(56px, 16vw, 92px); margin: 0; letter-spacing: -2px; font-weight: 900;
+#menu { position: relative; overflow-y: auto; justify-content: safe center; gap: 0.875rem; }
+.logo { font-size: clamp(3.5rem, 16vw, 5.75rem); margin: 0; letter-spacing: -2px; font-weight: 900;
   background: linear-gradient(90deg, #ffe08a, #ff9f5a, #f45d8a, #a66be0, #4f95f2);
   -webkit-background-clip: text; background-clip: text; color: transparent; }
-.tag { margin: -8px 0 18px; opacity: .7; letter-spacing: 3px; text-transform: uppercase; font-size: 13px; }
-.big { width: min(360px, 90%); padding: 16px 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,.18);
-  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.05)); font-size: 22px; font-weight: 700;
+.tag { margin: -0.5rem 0 1rem; opacity: .75; letter-spacing: 0.15em; text-transform: uppercase; font-size: 0.95rem; text-align: center; }
+.big { width: min(24rem, 92%); padding: 1rem 1.25rem; border-radius: 1rem; border: 1px solid rgba(255,255,255,.18);
+  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.05)); font-size: 1.5rem; font-weight: 700;
   text-align: left; transition: transform .1s, background .2s; }
 .big:hover { background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.08)); }
 .big:active { transform: scale(.98); }
-.big small { display: block; font-size: 13px; font-weight: 400; opacity: .78; margin-top: 4px; }
+.big small { display: block; font-size: 1rem; font-weight: 400; opacity: .8; margin-top: 0.25rem; }
 .big small b { font-weight: 700; color: #ffe08a; }
-.link { background: none; border: none; opacity: .75; text-decoration: underline; text-underline-offset: 3px; font-size: 15px; padding: 8px; }
-.lang { position: absolute; top: 12px; right: 12px; padding: 6px 12px; border-radius: 10px;
-  border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.08); font-size: 14px; }
+.link { background: none; border: none; opacity: .85; text-decoration: underline; text-underline-offset: 0.2rem; font-size: 1.125rem; padding: 0.5rem; }
+.lang { position: absolute; top: 0.75rem; right: 0.75rem; padding: 0.375rem 0.75rem; border-radius: 0.625rem;
+  border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.08); font-size: 1.05rem; }
 
 /* Top bar + HUD */
-.topbar { width: 100%; display: flex; align-items: center; gap: 8px; }
-.topbar h2 { margin: 0; font-size: 18px; text-align: center; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.icon { width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(255,255,255,.15);
-  background: rgba(255,255,255,.08); font-size: 20px; line-height: 1; display: grid; place-items: center; flex: none; }
+.topbar { width: 100%; display: flex; align-items: center; gap: 0.5rem; }
+.topbar h2 { min-width: 0; margin: 0; font-size: 1.3rem; text-align: center; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon { width: 3rem; height: 3rem; border-radius: 0.75rem; border: 1px solid rgba(255,255,255,.15);
+  background: rgba(255,255,255,.08); font-size: 1.35rem; line-height: 1; display: grid; place-items: center; flex: none; }
 .icon.off { opacity: .4; }
-#hud { width: 100%; display: flex; justify-content: center; gap: 10px; margin: 12px 0; }
-.box { min-width: 86px; padding: 6px 12px; border-radius: 12px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1);
+#hud { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin: 0.6rem 0; }
+.box { min-width: 5.25rem; padding: 0.375rem 0.75rem; border-radius: 0.75rem; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1);
   display: flex; flex-direction: column; align-items: center; }
-.box small { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; opacity: .6; }
-.box b { font-size: 22px; font-variant-numeric: tabular-nums; }
-.box.next { min-width: 64px; }
-#next { width: 30px; height: 30px; margin-top: 2px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; font-size: 15px;
+.box small { font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: .7; }
+.box b { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.box.next { min-width: 4rem; }
+#next { width: 1.9rem; height: 1.9rem; margin-top: 0.125rem; border-radius: 0.5rem; display: grid; place-items: center; font-weight: 800; font-size: 0.95rem;
   transition: background .2s; }
 
 /* Board: square, as large as fits. Tiles are positioned with transforms in % of their own size. */
@@ -67,16 +70,35 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 @keyframes appear { 0% { transform: scale(0); } 100% { transform: scale(1); } }
 #board.shake { animation: shake 160ms; }
 @keyframes shake { 25% { translate: -1.2% 0; } 75% { translate: 1.2% 0; } }
-.hint { opacity: .45; font-size: 13px; margin: 10px 0 0; }
+.hint { opacity: .6; font-size: 1rem; margin: 0.6rem 0 0; text-align: center; }
 
 /* Modal */
-#modal { position: fixed; inset: 0; background: rgba(12,4,18,.65); display: grid; place-items: center; z-index: 10; padding: 16px; }
-.card { width: min(420px, 100%); max-height: 90%; overflow-y: auto; background: linear-gradient(180deg, #4a2552, #2c1636);
-  border: 1px solid rgba(255,255,255,.18); border-radius: 20px; padding: 22px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
-.card h2 { margin: 0 0 12px; font-size: 26px; }
-.card .body { font-size: 16px; line-height: 1.5; opacity: .92; }
-.card .body p { margin: 0 0 10px; }
-.card .body.left { text-align: left; font-size: 14.5px; }
-.card .actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
-.card .actions button { padding: 10px 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); font-size: 16px; font-weight: 600; }
+#modal { position: fixed; inset: 0; background: rgba(12,4,18,.65); display: grid; place-items: center; z-index: 10; padding: 1rem; }
+.card { width: min(26rem, 100%); max-height: 90%; overflow-y: auto; background: linear-gradient(180deg, #4a2552, #2c1636);
+  border: 1px solid rgba(255,255,255,.18); border-radius: 1.25rem; padding: 1.4rem; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.card h2 { margin: 0 0 0.75rem; font-size: 1.6rem; }
+.card .body { font-size: 1.1rem; line-height: 1.5; opacity: .92; }
+.card .body p { margin: 0 0 0.6rem; }
+.card .body.left { text-align: left; font-size: 1rem; }
+.card .actions { display: flex; gap: 0.6rem; justify-content: center; margin-top: 1.1rem; flex-wrap: wrap; }
+.card .actions button { padding: 0.6rem 1.2rem; border-radius: 0.75rem; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); font-size: 1.1rem; font-weight: 600; }
 .card .actions button.primary { background: linear-gradient(180deg, #f45d8a, #c93d6c); border-color: transparent; }
+
+/* Game screen: top bar, HUD, board, hint stacked; or (#game.side, set by pickLayout in game.js when
+   it gives a bigger board) the top bar, HUD and hint in a column left of the board. */
+#game { max-width: none; }
+#game.side { display: grid; column-gap: 1rem; grid-template-columns: minmax(11rem, 16rem) minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto; grid-template-areas: "top board" "hud board" "foot board"; }
+#game.side .topbar { grid-area: top; flex-wrap: wrap; }
+#game.side .topbar h2 { flex-basis: 100%; order: 1; white-space: normal; font-size: 1.1rem; }
+#game.side #hud { grid-area: hud; align-content: center; }
+#game.side #boardWrap { grid-area: board; height: 100%; }
+#game.side .hint { grid-area: foot; margin: 0; }
+
+/* Short landscape screens (phones on their side): a tighter menu. */
+@media (orientation: landscape) and (max-height: 540px) {
+  #menu { gap: 0.5rem; }
+  .logo { font-size: 2.75rem; }
+  .tag { margin: -0.25rem 0 0.375rem; }
+  .big { padding: 0.6rem 1rem; font-size: 1.15rem; }
+}

@@ -177,7 +177,18 @@ function fitBoard() {
   const w = $('#boardWrap');
   const side = Math.floor(Math.min(w.clientWidth, w.clientHeight));
   if (side > 0) boardEl.style.width = side + 'px';
+  return side;
 }
+// Stack the top bar and HUD above the board, or put them in a column beside it (#game.side),
+// whichever gives the bigger board.
+function pickLayout() {
+  if (!onGameScreen()) return;
+  const g = $('#game');
+  g.classList.remove('side'); const stacked = fitBoard();
+  g.classList.add('side'); const beside = fitBoard();
+  if (beside <= stacked * 1.03) { g.classList.remove('side'); fitBoard(); }
+}
+window.addEventListener('resize', pickLayout);
 
 // ---------- game flow ----------
 function newGame(mode) {
@@ -292,7 +303,7 @@ function start(mode, fresh = false) {
   $('#gameTitle').textContent = t(mode);
   if (location.hash !== '#' + mode) history.replaceState(null, '', '#' + mode);
   show('game');
-  fitBoard();
+  pickLayout();
   drawBoard();
   updateHud();
 }
