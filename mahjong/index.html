@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mahjong</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <section id="menu" class="screen">
+    <button class="lang" id="langBtn" data-i18n="lang">中文</button>
+    <div class="logoTiles"><i class="tile k31"></i><i class="tile k32"></i><i class="tile k33"></i></div>
+    <h1 class="logo" data-i18n="title">Mahjong</h1>
+    <p class="tag" data-i18n="tagline">Hong Kong rules</p>
+    <button class="big hidden" id="continueBtn" data-act="continue"><span data-i18n="continue">Continue</span><small id="continueDesc"></small></button>
+    <button class="big" data-act="east"><span data-i18n="east">One round</span><small data-i18n="eastDesc"></small></button>
+    <button class="big" data-act="full"><span data-i18n="full">Full game</span><small data-i18n="fullDesc"></small></button>
+    <div class="levels"><span data-i18n="level">Computer players</span>
+      <button class="seg" data-level="easy" data-i18n="easy">Easy</button><button class="seg" data-level="normal" data-i18n="normal">Normal</button></div>
+    <p class="stats" id="stats"></p>
+    <div class="links"><button class="link" data-act="how" data-i18n="howTo">How to play</button><button class="link" data-act="faan" data-i18n="faanTable">Faan table</button></div>
+  </section>
+
+  <section id="game" class="screen hidden">
+    <header class="topbar">
+      <button class="icon" data-act="menu" aria-label="Menu">‹</button>
+      <h2 id="gameTitle"></h2>
+      <button class="icon" data-act="faan" aria-label="Faan table">番</button>
+      <button class="icon" id="hintBtn" aria-label="Hints">💡</button>
+      <button class="icon" id="muteBtn" aria-label="Sound">♪</button>
+    </header>
+    <div id="boardWrap">
+      <div id="table">
+        <div class="opp" id="opp1"></div>
+        <div class="opp" id="opp2"></div>
+        <div class="opp" id="opp3"></div>
+        <div id="center">
+          <div class="pond" id="pond2"></div>
+          <div class="pond" id="pond3"></div>
+          <div id="info"></div>
+          <div class="pond" id="pond1"></div>
+          <div class="pond" id="pond0"></div>
+        </div>
+        <div id="bar"><div id="me"></div><div id="actions"></div><div id="myFlowers" class="flowers"></div></div>
+        <div id="hand"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="modal" class="hidden"><div class="card"><h2></h2><div class="body"></div><div class="actions"></div></div></div>
+</div>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

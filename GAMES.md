@@ -1,0 +1,45 @@
+# Games
+
+Every game served at https://games.lckhk.dev/ (public, on GitHub Pages from
+this repo's `main` branch). Each game is a folder of this repo, served at
+`/<folder>/`. There's no deploy step: a push to `main` goes live within a
+minute or two (the repo's Actions tab shows each Pages build).
+
+| Game | Path | Folder | What it is |
+|---|---|---|---|
+| Prism Drop | [`/prism/`](https://games.lckhk.dev/prism/) | [`prism/`](prism/) | Match-three: Classic (endless, options) and 12 puzzle levels |
+| Hexwhirl | [`/hexwhirl/`](https://games.lckhk.dev/hexwhirl/) | [`hexwhirl/`](hexwhirl/) | Turn three hexes to make triangles: Classic (bombs), Zen, Rush |
+| Nudge | [`/nudge/`](https://games.lckhk.dev/nudge/) | [`nudge/`](nudge/) | Sliding-tile merge: Step (Threes-like) and Glide (2048-like) |
+| Mahjong | [`/mahjong/`](https://games.lckhk.dev/mahjong/) | [`mahjong/`](mahjong/) | Hong Kong mahjong (3 faan minimum, half-spicy) against 3 computer players |
+
+This repo is public, and so is everything in it. All games are plain
+HTML/CSS/JS with no build step,
+English and Traditional Chinese, and `localStorage` keys prefixed with the
+game's name (they share one origin).
+
+The players include older people, so every game fills the screen and keeps text
+and buttons big. Size the CSS in `rem` with
+`html { font-size: clamp(17px, calc(12px + 1.6vmin), 30px) }`, and don't cap the
+game screen's width. Make the board fill whatever space is left: a `#boardWrap`
+that the script measures with a `ResizeObserver`. Also give the game a side
+layout (`#game.side`: top bar, HUD and buttons in a column left of the board).
+On every resize, `pickLayout()` in `game.js` tries both layouts and keeps the one
+with the bigger board.
+
+## Adding a game
+
+1. Make a folder named after its path, with its `index.html`. Use only
+   relative URLs in the page, and prefix its `localStorage` keys with its name.
+2. Add its card to `index.html` and its row above, in the same commit.
+3. Push to `main`.
+
+## Removing a game
+
+Delete its folder, its card and its row, and push.
+
+## Rebuilding
+
+Everything lives in this repo. GitHub Pages serves it (Settings → Pages:
+deploy from branch `main`, folder `/`, custom domain `games.lckhk.dev`), and
+the `CNAME` file holds the domain. `.nojekyll` makes Pages serve the files
+as they are. To go back to an earlier version, revert the commit and push.

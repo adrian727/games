@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games</title>
+<!-- The games list (games repo; served by GitHub Pages). Add a game's card here and its row to GAMES.md in the same commit. -->
+<style>
+  /* Sized in rem with a root size that grows with the screen: big text and targets for older players. */
+  html { font-size: clamp(18px, calc(12px + 1.6vmin), 30px); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font: 1rem system-ui, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif;
+    color: #eef2ff; background: radial-gradient(circle at 50% 0%, #2b2f6b 0%, #14163a 55%, #090a1f 100%) fixed;
+    display: flex; flex-direction: column; align-items: center; justify-content: safe center; padding: 2rem 1rem; }
+  h1 { font-size: 3rem; margin: 0 0 0.25rem; font-weight: 800; letter-spacing: -1px; }
+  p.sub { margin: 0 0 1.75rem; opacity: .7; font-size: 1.25rem; }
+  .grid { display: grid; gap: 1rem; width: min(40rem, 100%); }
+  a.card { display: flex; align-items: center; gap: 1.25rem; padding: 1.25rem 1.5rem; border-radius: 1.25rem; text-decoration: none; color: inherit;
+    border: 1px solid rgba(255,255,255,.16); background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
+    transition: transform .1s, background .2s; }
+  a.card:hover { background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.07)); }
+  a.card:active { transform: scale(.98); }
+  .icon { flex: none; width: 4.25rem; height: 4.25rem; border-radius: 1rem; display: grid; place-items: center; font-size: 2.25rem; }
+  .card b { display: block; font-size: 1.5rem; }
+  .card span { font-size: 1.0625rem; opacity: .8; }
+</style>
+<h1>Games</h1>
+<p class="sub">遊戲</p>
+<div class="grid">
+  <a class="card" href="prism/">
+    <div class="icon" style="background:linear-gradient(135deg,#ff5a7a,#ffb347,#4dbbff,#b77dff)">💎</div>
+    <div><b>Prism Drop</b><span>Match-three puzzle · 三消益智遊戲</span></div>
+  </a>
+  <a class="card" href="hexwhirl/">
+    <div class="icon" style="background:linear-gradient(135deg,#ff5d73,#ffd93d,#3ddc84,#3fa7ff)">⬢</div>
+    <div><b>Hexwhirl</b><span>Turn the hexes · 轉動六角格</span></div>
+  </a>
+  <a class="card" href="nudge/">
+    <div class="icon" style="background:linear-gradient(135deg,#ffe08a,#ff9f5a,#f45d8a,#a66be0)">🔢</div>
+    <div><b>Nudge</b><span>Swipe and merge tiles · 滑動合併方塊</span></div>
+  </a>
+  <a class="card" href="mahjong/">
+    <div class="icon" style="background:linear-gradient(135deg,#2fae6e,#17704a);font-family:'PingFang TC','Noto Sans TC',sans-serif;color:#ffe08a;font-weight:900">中</div>
+    <div><b>Mahjong</b><span>Hong Kong rules vs 3 computer players · 香港麻雀</span></div>
+  </a>
+</div>
+</html>

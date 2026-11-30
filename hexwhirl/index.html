@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hexwhirl</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <section id="menu" class="screen">
+    <button class="lang" id="langBtn" data-i18n="lang">中文</button>
+    <h1 class="logo">Hex<span>whirl</span></h1>
+    <p class="tag" data-i18n="tagline">turn the hexes</p>
+    <button class="big" data-act="classic"><span data-i18n="classic">Classic</span><small data-desc="classic"></small></button>
+    <button class="big" data-act="zen"><span data-i18n="zen">Zen</span><small data-desc="zen"></small></button>
+    <button class="big" data-act="rush"><span data-i18n="rush">Rush</span><small data-desc="rush"></small></button>
+    <button class="link" data-act="how" data-i18n="howTo">How to play</button>
+  </section>
+
+  <section id="game" class="screen hidden">
+    <header class="topbar">
+      <button class="icon" data-act="menu" aria-label="Back">‹</button>
+      <h2 id="gameTitle"></h2>
+      <button class="icon" id="muteBtn" aria-label="Toggle sound">♪</button>
+    </header>
+    <div id="hud"></div>
+    <div id="boardWrap"><canvas id="board"></canvas><div id="banner"></div></div>
+    <footer id="gameFooter">
+      <button id="hintBtn" data-i18n="hint">Hint</button>
+      <button id="dirBtn" aria-label="Turn direction">↻</button>
+    </footer>
+  </section>
+
+  <div id="modal" class="hidden"><div class="card"><h2></h2><div class="body"></div><div class="actions"></div></div></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
