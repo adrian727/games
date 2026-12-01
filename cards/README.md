@@ -8,6 +8,7 @@ Chinese. `index.html` lists them; each game is a folder:
 |---|---|---|
 | Big Two (鋤大D) | `bigtwo/` | Hong Kong style, against 3 computer players |
 | Thirteen (十三張) | `thirteen/` | Chinese poker, Hong Kong rules, against 3 computer players |
+| Bridge (橋牌) | `bridge/` | Contract bridge: you and a computer partner against 2 computer players, Chicago scoring |
 | Solitaire (接龍) | `solitaire/` | Klondike: turn 1 or 3, limit on times through the deck |
 
 ## The common module
@@ -59,14 +60,34 @@ none). Computer players (`cpuSet`) try every legal setting (about 70,000) and
 keep the one with the best estimated result per row (`rowValue`). **Easy**
 ones take the strongest back, then the strongest middle.
 
+**Bridge.** Contract bridge, you (South) and a computer partner (North)
+against West and East. Bidding with a bidding box (level, then suit, then
+Bid; Pass, Double, Redouble); the declarer is the first of the winning side
+to name the strain, and when it's your side you play both hands. Chicago
+scoring: rounds of four deals, deal 1 nobody vulnerable, deals 2 and 3 the
+dealer's side, deal 4 both; partscore 50, game 300 / 500, slams, doubled
+undertricks 100-300-500 (200-500-800 vulnerable); no honours. A deal
+everyone passes is dealt again. The computer players bid a simple Standard
+American (`cpuBid`): 12–21 one of a suit with five-card majors, 1NT 15–17,
+2NT 20–21, strong 2♣, weak twos and threes, Stayman, simple overcalls,
+takeout doubles and their answers. Past those first rounds they `place` the
+contract: partner's shown points and suit lengths (`infos`, which reads every
+call the same way, including yours) plus their own decide partscore, invite,
+game or slam, and the best fit the strain. **Normal** players choose each card
+by dealing out the unseen cards 32 ways (keeping to suits players have shown
+out of), playing every choice to the end with the quick player (`heur`) and
+keeping the one that does best; **easy** ones use the quick player alone
+(about half a trick a deal worse).
+
 **Solitaire.** Klondike. Tap a card to send it where it fits (a foundation
 first), or drag it. Undo, auto-finish once every card is face up, and a
 message when nothing can move.
 
 ## Saving
 
-Big Two and 十三張 save the game and the running scores as you play
-(`cards-bigtwo-save`, `cards-thirteen-save`) and pick up where you left off.
+Big Two, 十三張 and Bridge save the game and the running scores as you play
+(`cards-bigtwo-save`, `cards-thirteen-save`, `cards-bridge-save`) and pick up
+where you left off.
 ↻ starts again from 0 and asks how good the computer players should be.
 Solitaire saves the game in progress (`cards-solitaire-save`; Continue on its
 menu) and counts games played and won.
@@ -75,10 +96,11 @@ menu) and counts games played and won.
 
 `?debug&deal=N` starts a seeded deal: in Big Two `&auto=N` lets the computer
 make your first N moves; in 十三張 `&auto` arranges your hand and `&reveal`
-shows the showdown; in Solitaire `&taps=N` turns over N cards from the stock.
+shows the showdown; in Bridge `&auto=N` lets the computer make your first N
+calls and cards (`&no=K` for deal K of the round); in Solitaire `&taps=N` turns over N cards from the stock.
 
 ## Tests
 
 `node --test` here runs the rules tests in `tests/`, including whole Big Two
-games between computer players and computer-played Solitaire deals (a few
-seconds).
+games and Bridge deals between computer players and computer-played
+Solitaire deals (a few seconds).

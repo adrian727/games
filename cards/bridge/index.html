@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bridge</title>
+<link rel="stylesheet" href="../common/cards.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <section id="game" class="screen">
+    <header class="topbar">
+      <a class="icon" href="../" data-i18n-label="allGames">‹</a>
+      <h2 id="title" data-i18n="title">Bridge</h2>
+      <button class="icon" data-act="hint" data-i18n-label="hint">💡</button>
+      <button class="icon" data-act="new" data-i18n-label="newGame">↻</button>
+      <button class="icon" data-act="rules" data-i18n-label="rules">?</button>
+      <button class="icon" id="muteBtn" aria-label="Sound">♪</button>
+    </header>
+    <div id="boardWrap">
+      <div id="table">
+        <div class="seat" id="seat2"></div>
+        <div class="seat side" id="seat1"></div>
+        <div id="mid">
+          <div id="auction"></div>
+          <div id="bidbox">
+            <div class="row" id="levels"></div>
+            <div class="row" id="strains"></div>
+            <div class="row" id="calls">
+              <button data-call="P" data-i18n="pass">Pass</button>
+              <button data-call="X" data-i18n="double">Double</button>
+              <button data-call="XX" data-i18n="redouble">Redouble</button>
+            </div>
+          </div>
+          <div id="trick"></div>
+        </div>
+        <div class="seat side" id="seat3"></div>
+        <div id="bar"><div id="info"></div><div id="msg" class="say"></div>
+          <button class="act go hidden" id="bidBtn"></button>
+          <button class="act go hidden" id="playBtn" data-act="play" data-i18n="play">Play</button></div>
+        <div id="hand" class="cards"></div>
+      </div>
+    </div>
+  </section>
+  <div id="modal" class="hidden"><div class="box"><h2></h2><div class="body"></div><div class="actions"></div></div></div>
+</div>
+<script src="../common/deck.js"></script>
+<script src="../common/ui.js"></script>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

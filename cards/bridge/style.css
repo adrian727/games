@@ -1,0 +1,105 @@
+/* Bridge. game.js (fit) sets --t (your cards' width), --d (face-up cards at the other seats) and --p
+   (the trick's cards) on #table. You sit at the bottom, your partner at the top, the opponents left and
+   right. While bidding, the middle holds the auction and the bidding box and the other seats are hidden. */
+#table { position: absolute; inset: 0; display: grid; gap: 0.4rem;
+  grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "n n n" "w mid e" "bar bar bar" "hand hand hand"; }
+#seat2 { grid-area: n; } #seat1 { grid-area: w; } #seat3 { grid-area: e; }
+#mid { grid-area: mid; } #bar { grid-area: bar; } #hand { grid-area: hand; }
+#table.bidding { grid-template-rows: minmax(0, 1fr) auto auto; grid-template-areas: "mid mid mid" "bar bar bar" "hand hand hand"; }
+#table.bidding .seat, #table.bidding #trick { display: none; }
+#table:not(.bidding) #auction, #table:not(.bidding) #bidbox { display: none; }
+
+/* ---------- the other seats ---------- */
+.seat { display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-width: 0; }
+.seat.side { flex-direction: column; justify-content: flex-start; }
+#seat1 { align-items: flex-start; } #seat3 { align-items: flex-end; }
+.seat .badge { flex-direction: column; gap: 0; border-radius: 1rem; padding: 0.2rem 0.8rem; line-height: 1.25; }
+.seat .badge small { font-size: 0.95rem; opacity: .85; }
+.badge .left { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 800; font-size: 1.1rem; }
+.badge .left .pc { --w: 1.05rem; }
+
+/* ---------- rows of cards ---------- */
+.cards { display: flex; flex-direction: column; align-items: center; }
+.crow { display: flex; }
+.crow .pc + .pc { margin-left: calc(var(--w) * (var(--ov) - 1)); }
+.crow .pc.gap { margin-left: calc(var(--w) * (var(--ov) - 0.8)); }
+.cards .pc { transition: transform .12s, filter .12s; }
+.cards .pc.sel { transform: translateY(calc(var(--w) * -.25)); }
+.cards .pc.dim { filter: brightness(.6) saturate(.6); }
+.cards.live .pc:not(.dim) { cursor: pointer; }
+#hand { --ov: .5; gap: calc(var(--t) * .1); padding-top: calc(var(--t) * .3); }
+#hand .pc { --w: var(--t); }
+.seat .cards .pc { --w: var(--d); }
+#seat2 .cards { --ov: .45; }
+#seat2.stack { flex-direction: column; gap: 0.2rem; }
+#seat2.mine .cards { padding-top: calc(var(--d) * .28); }
+.seat.side .cards { --ov: .42; align-items: flex-start; }
+#seat3 .cards { align-items: flex-end; }
+/* A dummy at the side: a row a suit, each showing the top half of the row above. */
+.seat.side .crow + .crow { margin-top: calc(var(--d) * -0.7); }
+
+/* ---------- the middle: the trick ---------- */
+#mid { min-height: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem; }
+#table.wide #mid { flex-direction: row; gap: 1.2rem; }
+#trick { position: relative; flex: none; width: calc(var(--p) * 3.3); height: calc(var(--p) * 3.25); }
+#trick .pc { --w: var(--p); position: absolute; animation: land .25s ease-out; }
+#trick .at0 { left: calc(50% - var(--p) / 2); bottom: 0; }
+#trick .at2 { left: calc(50% - var(--p) / 2); top: 0; }
+#trick .at1 { left: 0; top: calc(50% - var(--p) * .7); }
+#trick .at3 { right: 0; top: calc(50% - var(--p) * .7); }
+#trick .pc.win { box-shadow: 0 0 0 calc(var(--p) * .05) #ffd54a, 0 0 calc(var(--p) * .3) #ffd54a; }
+@keyframes land { from { transform: translateY(-0.6rem) scale(1.08); opacity: .3; } }
+
+/* ---------- the auction ---------- */
+#auction { width: min(100%, 25rem); min-height: 0; max-height: 100%; overflow-y: auto; flex: 0 1 auto; }
+.auc { width: 100%; border-collapse: separate; border-spacing: 0.25rem; table-layout: fixed; }
+.auc th { font-size: 1rem; padding: 0.25rem 0.2rem; border-radius: 0.5rem; background: rgba(0,0,0,.28); line-height: 1.15;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 2px solid transparent; }
+.auc th small { display: block; font-weight: 600; font-size: 0.8rem; opacity: .85; }
+.auc th.vul { background: rgba(200,16,46,.6); }
+.auc th.turn { border-color: #ffd54a; }
+.auc td { height: 2.1rem; text-align: center; font-size: 1.25rem; font-weight: 800; border-radius: 0.45rem; background: #fffdf7; color: #17182b; white-space: nowrap; }
+.auc td.pass { color: #2d6a4f; font-size: 1.05rem; }
+.auc td.e { background: none; }
+.auc td.now { background: rgba(255,213,74,.25); color: #ffd54a; border: 2px dashed #ffd54a; }
+.r { color: #c8102e; } .k { color: #17182b; }
+
+/* ---------- the bidding box ---------- */
+#bidbox { display: flex; flex-direction: column; gap: 0.4rem; width: min(100%, 27rem); flex: none; }
+#bidbox .row { display: flex; gap: 0.35rem; }
+#bidbox button { flex: 1 1 0; min-width: 0; min-height: 3rem; padding: 0 0.15rem; border-radius: 0.7rem; border: 2px solid rgba(255,255,255,.25);
+  background: rgba(255,255,255,.14); font-size: 1.4rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#strains button { background: #fffdf7; color: #17182b; border-color: transparent; }
+#bidbox button.on { background: #ffe08a; color: #3a2a00; border-color: #ffd54a; box-shadow: 0 0 0 0.15rem #ffd54a; }
+#bidbox button.hint { box-shadow: 0 0 0 0.2rem #8fe3ff, 0 0 0.8rem #8fe3ff; }
+#calls button { font-size: 1.15rem; }
+#bidBtn.hint { box-shadow: 0 0 0 0.2rem #8fe3ff, 0 0 0.8rem #8fe3ff; }
+
+/* ---------- the bar ---------- */
+#bar { display: flex; align-items: center; gap: 0.4rem 0.6rem; flex-wrap: wrap; justify-content: center; }
+#info { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center; }
+.chip { padding: 0.2rem 0.7rem; border-radius: 1rem; background: rgba(0,0,0,.28); font-size: 1.05rem; font-weight: 700; white-space: nowrap; border: none; color: inherit; }
+.chip.ct { background: #fffdf7; color: #17182b; }
+.chip.vul { background: rgba(200,16,46,.6); }
+#msg { flex: 1 1 12rem; min-width: 0; }
+#game.side #table { gap: 0.3rem; }
+/* Short screens (phones on their side): one-line badges and a lower bidding box. */
+#table.short .seat .badge { flex-direction: row; gap: 0.5rem; padding: 0.15rem 0.7rem; }
+#table.short .seat .badge small { font-size: 0.85rem; }
+#table.short #bidbox { gap: 0.3rem; }
+#table.short #bidbox button { min-height: 2.5rem; font-size: 1.2rem; }
+#table.short #calls button { font-size: 1rem; }
+#table.short .auc td { height: 1.8rem; font-size: 1.1rem; }
+#table.short .chip { font-size: 0.95rem; }
+#table.short #msg { font-size: 1rem; }
+#table.short .act { min-height: 2.6rem; font-size: 1.2rem; }
+
+/* ---------- the end of a deal ---------- */
+.hands { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.4rem 1rem; text-align: left; margin-top: 0.4rem; }
+.hands div { background: rgba(0,0,0,.2); border-radius: 0.6rem; padding: 0.3rem 0.6rem; font-size: 1.05rem; }
+.hands b { display: block; color: #ffe08a; }
+.hands .su { display: block; white-space: nowrap; }
+.box .r { color: #ff9c9c; } .box .k { color: inherit; }
+.box .auc .r { color: #c8102e; } .box .auc .k { color: #17182b; }
+.box .auc { margin: 0.3rem auto 0.6rem; }

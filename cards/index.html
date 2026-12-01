@@ -27,6 +27,7 @@
     <p class="tag" data-i18n="tagline"></p>
     <a class="big" href="bigtwo/"><span class="ic">♠</span><span><span data-i18n="bigtwo">Big Two</span><small data-i18n="bigtwoDesc"></small></span></a>
     <a class="big" href="thirteen/"><span class="ic">♥</span><span><span data-i18n="thirteen">Thirteen</span><small data-i18n="thirteenDesc"></small></span></a>
+    <a class="big" href="bridge/"><span class="ic">♦</span><span><span data-i18n="bridge">Bridge</span><small data-i18n="bridgeDesc"></small></span></a>
     <a class="big" href="solitaire/"><span class="ic">♣</span><span><span data-i18n="solitaire">Solitaire</span><small data-i18n="solitaireDesc"></small></span></a>
   </section>
 </div>
@@ -38,10 +39,12 @@
     en: { title: 'Cards', tagline: 'Card games with a standard deck', games: 'All games',
       bigtwo: 'Big Two', bigtwoDesc: 'Be first to play out all your cards · 3 computer players',
       thirteen: 'Thirteen', thirteenDesc: 'Set 13 cards as three poker hands · Hong Kong rules',
+      bridge: 'Bridge', bridgeDesc: 'Contract bridge with a computer partner · Chicago scoring',
       solitaire: 'Solitaire', solitaireDesc: 'Klondike patience · turn 1 or 3' },
     'zh-Hant': { title: '撲克', tagline: '一副撲克牌的遊戲', games: '所有遊戲',
       bigtwo: '鋤大D', bigtwoDesc: '最快出清手上的牌・對三位電腦玩家',
       thirteen: '十三張', thirteenDesc: '把十三張牌排成三墩・香港玩法',
+      bridge: '橋牌', bridgeDesc: '合約橋牌・電腦做你的夥伴・芝加哥計分',
       solitaire: '接龍', solitaireDesc: '經典紙牌接龍・每次翻 1 或 3 張' },
   });
   CardUI.$('#fan').innerHTML = Deck.parse('AS KH QC JD').map(c => CardUI.cardH(c)).join('');

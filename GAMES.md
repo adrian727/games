@@ -11,7 +11,7 @@ minute or two (the repo's Actions tab shows each Pages build).
 | Hexwhirl | [`/hexwhirl/`](https://games.lckhk.dev/hexwhirl/) | [`hexwhirl/`](hexwhirl/) | Turn three hexes to make triangles: Classic (bombs), Zen, Rush |
 | Nudge | [`/nudge/`](https://games.lckhk.dev/nudge/) | [`nudge/`](nudge/) | Sliding-tile merge: Step (Threes-like) and Glide (2048-like) |
 | Mahjong | [`/mahjong/`](https://games.lckhk.dev/mahjong/) | [`mahjong/`](mahjong/) | Hong Kong mahjong (3 faan minimum, half-spicy) against 3 computer players |
-| Cards | [`/cards/`](https://games.lckhk.dev/cards/) | [`cards/`](cards/) | Big Two and 十三張 (Hong Kong rules) against 3 computer players, and Solitaire (turn 1 or 3, limited passes); one shared card module |
+| Cards | [`/cards/`](https://games.lckhk.dev/cards/) | [`cards/`](cards/) | Big Two and 十三張 (Hong Kong rules) against 3 computer players, contract bridge with a computer partner, and Solitaire (turn 1 or 3, limited passes); one shared card module |
 
 This repo is public, and so is everything in it. All games are plain
 HTML/CSS/JS with no build step,

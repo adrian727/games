@@ -2,7 +2,7 @@
 
 The whole of https://games.lckhk.dev/: a list page (`index.html`) and one
 folder per game (`prism/`, `hexwhirl/`, `nudge/`, `mahjong/`, `cards/`).
-`cards/` holds three card games (`bigtwo/`, `thirteen/`, `solitaire/`) that
+`cards/` holds four card games (`bigtwo/`, `thirteen/`, `bridge/`, `solitaire/`) that
 share `cards/common/` (deck, card faces, text, layout). Plain
 HTML/CSS/JS, no build step, no dependencies. `GAMES.md` is the catalog and the
 rules every game follows; each game's `README.md` covers that game.
