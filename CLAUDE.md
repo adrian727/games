@@ -55,5 +55,6 @@ no-reply address, set in this repo's git config; leave it that way.
 ## History
 
 The games came from their own repos (`adrian727/prism`, `hexwhirl`, `nudge`,
-`mahjong`) and an earlier private `games` repo, now `adrian727/games-archive`.
-All are archived and private; their history isn't in this repo.
+`mahjong`) and an earlier private `games` repo (later `adrian727/games-archive`).
+All were deleted on 2026-12-01; their history is gone and this repo is the
+only copy.
