@@ -1,0 +1,57 @@
+/* 十三張. game.js (fit) sets --cw (card width) and --rw (cards in the reveal) on #table, and the classes
+   tall (rows above your hand) or wide (rows left of it), and arrange or reveal. */
+#table { position: absolute; inset: 0; display: grid; gap: 0.4rem; }
+#table.tall { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-areas: "opps" "rows" "bar" "hand"; }
+#table.wide { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: "opps opps" "rows bar" "rows hand"; }
+#table.reveal { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "reveal" "bar"; }
+#table.reveal #opps, #table.reveal #rows, #table.reveal #hand, #table.arrange #reveal { display: none; }
+#opps { grid-area: opps; display: flex; justify-content: space-between; gap: 0.4rem; min-width: 0; }
+#opps .opp { min-width: 0; } #opps .badge { padding: 0.3rem 0.6rem; }
+#rows { grid-area: rows; display: flex; flex-direction: column; gap: calc(var(--cw) * .12); align-items: center; justify-content: center; }
+#bar { grid-area: bar; display: flex; align-items: center; justify-content: center; gap: 0.6rem; flex-wrap: wrap; }
+#hand { grid-area: hand; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: calc(var(--cw) * .1);
+  padding-top: calc(var(--cw) * .3); min-height: 0; }
+#reveal { grid-area: reveal; display: grid; gap: 0.5rem; align-content: safe center; justify-content: center; min-height: 0; overflow-y: auto; }
+#msg { flex: 1 1 12rem; min-width: 0; }
+#buttons { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; }
+
+.opp .badge { gap: 0.4rem; }
+
+/* A row to fill: its name (and what it makes so far), then its places. */
+.trow { display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; padding: 0.2rem; border-radius: 0.8rem; cursor: pointer;
+  border: 2px solid transparent; }
+#table.wide .trow { flex-direction: row; align-items: center; gap: 0.5rem; }
+.trow .lab { font-size: 1.05rem; line-height: 1.2; white-space: nowrap; }
+#table.wide .trow .lab { width: 5.2rem; white-space: normal; }
+.trow .lab b { font-size: 1.15rem; margin-right: 0.4rem; color: #ffe08a; }
+#table.wide .trow .lab b { display: block; }
+.trow .slots { display: flex; gap: calc(var(--cw) * .06); }
+.trow .place { position: relative; width: var(--cw); height: calc(var(--cw) * 1.4); flex: none; }
+.trow .place .slot { --w: var(--cw); left: 0; top: 0; }
+.trow .place .pc { position: absolute; left: 0; top: 0; }
+#table .pc { --w: var(--cw); }
+#table .prow .pc { --w: var(--rw); }
+.trow.target { border-color: #ffd54a; background: rgba(255,213,74,.12); }
+.trow.bad .lab { color: #ffb0a8; }
+
+#hand .row { display: flex; }
+#hand .pc { cursor: pointer; transition: transform .12s; }
+#hand .pc + .pc { margin-left: calc(var(--cw) * -.42); }
+#table .pc.sel { transform: translateY(calc(var(--cw) * -.25)); }
+#table .trow .pc.sel { transform: translateY(calc(var(--cw) * -.12)); }
+
+/* The showdown: a panel per player. */
+.panel { background: rgba(0,0,0,.2); border-radius: 1rem; padding: 0.4rem 0.6rem; display: flex; flex-direction: column; gap: calc(var(--rw) * .1); min-width: 0; }
+.panel.me { outline: 2px solid #ffe08a; }
+.panel .head { display: flex; align-items: center; gap: 0.6rem; font-size: 1.1rem; white-space: nowrap; }
+.panel .head b { overflow: hidden; text-overflow: ellipsis; }
+.panel .head .pts { margin-left: auto; font-size: 1.25rem; }
+.panel .banner { font-weight: 800; color: #ffe08a; }
+.panel .banner.bad { color: #ffb0a8; }
+.prow { display: flex; align-items: center; gap: 0.5rem; }
+.prow .cards { display: flex; width: calc(var(--rw) * 5.2); flex: none; }
+.prow .pc + .pc { margin-left: calc(var(--rw) * -.2); }
+.prow .what { font-size: 1rem; line-height: 1.15; min-width: 0; flex: 1; }
+.prow .mark { font-weight: 900; font-size: 1.2rem; min-width: 2.2rem; text-align: right; font-variant-numeric: tabular-nums; }

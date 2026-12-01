@@ -1,0 +1,43 @@
+/* Big Two. game.js (fit) sets --t (your cards' width), --p (the played cards' width) and --ov (how much
+   of each of your cards shows past the next one, as a fraction of its width) on #table. */
+#table { position: absolute; inset: 0; display: grid; gap: 0.4rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "o3 o2 o1" "pile pile pile" "bar bar bar" "hand hand hand"; }
+#opp3 { grid-area: o3; } #opp2 { grid-area: o2; } #opp1 { grid-area: o1; }
+#pile { grid-area: pile; } #bar { grid-area: bar; } #hand { grid-area: hand; }
+
+.opp { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; min-width: 0; }
+#opp3 { align-items: flex-start; } #opp1 { align-items: flex-end; }
+.opp .badge { flex-direction: column; gap: 0; border-radius: 1rem; padding: 0.2rem 0.8rem; line-height: 1.25; }
+.opp .badge .row2 { display: flex; align-items: center; gap: 0.6rem; }
+.badge .left { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 800; font-size: 1.2rem; }
+.badge .left .pc { --w: 1.1rem; }
+.badge .left.low { color: #ffb0a8; }
+.tagPass { font-size: 1.05rem; font-weight: 800; padding: 0.15rem 0.7rem; border-radius: 0.8rem; background: rgba(0,0,0,.3); opacity: .9; }
+
+#pile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; min-height: 0; }
+#pileCards { display: flex; min-height: calc(var(--p) * 1.4); }
+#pileCards .pc { --w: var(--p); animation: land .25s ease-out; }
+#pileCards .pc + .pc { margin-left: calc(var(--p) * -.25); }
+@keyframes land { from { transform: translateY(-0.6rem) scale(1.08); opacity: .3; } }
+#pileWho { opacity: .9; }
+
+#bar { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; justify-content: center; }
+#msg { flex: 1 1 10rem; min-width: 0; }
+#buttons { display: flex; gap: 0.6rem; }
+#sortBtn { font-size: 1.1rem; font-weight: 700; }
+
+#hand { display: flex; flex-direction: column; align-items: center; gap: calc(var(--t) * .1); padding-top: calc(var(--t) * .3); }
+#hand .row { display: flex; }
+#hand .pc { --w: var(--t); cursor: pointer; transition: transform .12s; }
+#hand .pc + .pc { margin-left: calc(var(--t) * (var(--ov) - 1)); }
+#hand .pc.sel { transform: translateY(calc(var(--t) * -.28)); }
+#hand.off .pc { cursor: default; }
+
+/* Side layout: as in every game, the top bar is a column left of the table. */
+#game.side #table { gap: 0.3rem; }
+
+/* The end of a deal. */
+.res td .cards { display: flex; flex-wrap: wrap; gap: 0.1rem; margin: 0; justify-content: flex-start; }
+.res td .cards .pc { --w: min(1.8rem, 5vw); }
+.res td .cards .pc + .pc { margin-left: calc(min(1.8rem, 5vw) * -.45); }

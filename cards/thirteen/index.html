@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thirteen</title>
+<link rel="stylesheet" href="../common/cards.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <section id="game" class="screen">
+    <header class="topbar">
+      <a class="icon" href="../" data-i18n-label="allGames">‹</a>
+      <h2 id="title" data-i18n="title">Thirteen</h2>
+      <button class="icon" data-act="new" data-i18n-label="newGame">↻</button>
+      <button class="icon" data-act="rules" data-i18n-label="rules">?</button>
+      <button class="icon" id="muteBtn" aria-label="Sound">♪</button>
+    </header>
+    <div id="boardWrap">
+      <div id="table">
+        <div id="opps"></div>
+        <div id="rows"></div>
+        <div id="reveal"></div>
+        <div id="bar"><div id="msg" class="say"></div><div id="buttons"></div></div>
+        <div id="hand"></div>
+      </div>
+    </div>
+  </section>
+  <div id="modal" class="hidden"><div class="box"><h2></h2><div class="body"></div><div class="actions"></div></div></div>
+</div>
+<script src="../common/deck.js"></script>
+<script src="../common/ui.js"></script>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

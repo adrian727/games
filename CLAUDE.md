@@ -1,7 +1,9 @@
 # CLAUDE.md
 
 The whole of https://games.lckhk.dev/: a list page (`index.html`) and one
-folder per game (`prism/`, `hexwhirl/`, `nudge/`, `mahjong/`). Plain
+folder per game (`prism/`, `hexwhirl/`, `nudge/`, `mahjong/`, `cards/`).
+`cards/` holds three card games (`bigtwo/`, `thirteen/`, `solitaire/`) that
+share `cards/common/` (deck, card faces, text, layout). Plain
 HTML/CSS/JS, no build step, no dependencies. `GAMES.md` is the catalog and the
 rules every game follows; each game's `README.md` covers that game.
 
@@ -39,8 +41,8 @@ no-reply address, set in this repo's git config; leave it that way.
 
 ## Checking changes
 
-- `node --test` inside `nudge/` and `mahjong/` runs their rules tests.
-  Mahjong's play whole games and take about two minutes.
+- `node --test` inside `nudge/`, `mahjong/` and `cards/` runs their rules
+  tests. Mahjong's play whole games and take about two minutes.
 - `node --check <game>/game.js` catches syntax errors in the others.
 - Layout: screenshot with headless Chrome
   (`"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --window-size=W,H --virtual-time-budget=3000 --screenshot=out.png file://…/index.html#<mode>`).

@@ -1,0 +1,17 @@
+/* Solitaire. Cards are absolutely placed in #board by game.js (render), which sets --w on #board. */
+#board { position: absolute; inset: 0; touch-action: none; }
+#board .pc { --w: var(--cw); position: absolute; left: 0; top: 0; transition: transform .2s ease; will-change: transform; cursor: pointer; }
+#board .pc.drag { transition: none; z-index: 1000 !important; }
+#board .pc.shake { animation: shake .3s; }
+@keyframes shake { 25% { margin-left: -0.3rem; } 75% { margin-left: 0.3rem; } }
+#board .slot { --w: var(--cw); cursor: pointer; }
+#board .slot.stock { display: grid; place-items: center; font-size: calc(var(--w) * .5); color: rgba(255,255,255,.55); font-weight: 800; }
+#board .slot.drop { border-color: #ffd54a; background: rgba(255,213,74,.18); }
+.hud { font-size: 1.1rem; font-variant-numeric: tabular-nums; opacity: .9; white-space: nowrap; text-align: right; }
+#game.side .hud { white-space: normal; text-align: center; width: 4.5rem; line-height: 1.35; }
+#game.side .hud span { display: block; }
+.hud span + span { margin-left: 0.8rem; }
+#game.side .hud span + span { margin-left: 0; }
+/* The options are on the menu; in the game the top bar shows moves and time instead. */
+#game #title { display: none; }
+.hud { flex: 1; text-align: center; }
