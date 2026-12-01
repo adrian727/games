@@ -1,0 +1,70 @@
+/* Tien Gow. game.js (fit) sets --t (your tiles' width) and --p (the played tiles' width) on #table. Tiles
+   themselves (.tl, .ht, .nm) are in ../common/dominoes.css. */
+#table { position: absolute; inset: 0; display: grid; gap: 0.4rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "o3 o2 o1" "mid mid mid" "bar bar bar" "hand hand hand"; }
+#opp3 { grid-area: o3; } #opp2 { grid-area: o2; } #opp1 { grid-area: o1; }
+#mid { grid-area: mid; } #bar { grid-area: bar; } #hand { grid-area: hand; }
+
+/* ---------- the other players ---------- */
+.opp { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; min-width: 0; }
+#opp3 { align-items: flex-start; } #opp1 { align-items: flex-end; }
+.badge { flex-direction: column; gap: 0; border-radius: 1rem; padding: 0.2rem 0.8rem; line-height: 1.25; }
+.badge .row1, .badge .row2 { display: flex; align-items: center; gap: 0.5rem; }
+.badge .left { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 800; font-size: 1.15rem; }
+.badge .left .tl { --w: 0.6rem; }
+.badge .won { font-size: 1.05rem; font-weight: 700; color: #ffe08a; }
+.bk { font-size: 0.95rem; font-weight: 800; padding: 0 0.4rem; border-radius: 0.4rem; background: #c8102e; color: #fff; }
+#me .badge { flex-direction: row; gap: 0.6rem; }
+
+/* ---------- the trick: you at the bottom, the others round it as they sit ---------- */
+#mid { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; }
+#trick { display: grid; gap: 0.3rem 0.4rem; grid-template-areas: ". t2 ." "t3 . t1" ". t0 ."; align-items: center; justify-items: center;
+  grid-template-columns: repeat(3, minmax(var(--sw), auto)); grid-template-rows: repeat(3, calc(var(--p) * 2)); }
+.spot { display: flex; gap: calc(var(--p) * .06); }
+.spot.at0 { grid-area: t0; } .spot.at1 { grid-area: t1; } .spot.at2 { grid-area: t2; } .spot.at3 { grid-area: t3; }
+.spot .tl { --w: var(--p); animation: land .25s ease-out; }
+.spot.best .tl { box-shadow: 0 0 0 calc(var(--p) * .07) #ffd54a, 0 0 calc(var(--p) * .4) #ffd54a; }
+.spot .tl.back { opacity: .85; }
+@keyframes land { from { transform: translateY(-0.6rem) scale(1.08); opacity: .3; } }
+#trickInfo { min-height: 1.6rem; }
+
+/* ---------- the bar and your hand ---------- */
+#bar { display: flex; align-items: center; gap: 0.4rem 0.6rem; flex-wrap: wrap; justify-content: center; }
+#msg { flex: 1 1 10rem; min-width: 0; }
+#buttons { display: flex; gap: 0.6rem; }
+#hand { display: flex; flex-direction: column; align-items: center; gap: calc(var(--t) * .15); padding-top: calc(var(--t) * .3); }
+#hand .row { display: flex; gap: calc(var(--t) * .12); }
+.ht { cursor: pointer; transition: transform .12s; }
+#hand .ht { --w: var(--t); }
+.ht .tl { --w: inherit; }
+.ht.sel { transform: translateY(calc(var(--t) * -.3)); }
+.ht.sel .tl { box-shadow: 0 0 0 calc(var(--t) * .07) #ffd54a, 0 calc(var(--t) * .05) calc(var(--t) * .2) rgba(0,0,0,.5); }
+.ht.hint .tl { box-shadow: 0 0 0 calc(var(--t) * .07) #8fe3ff, 0 0 calc(var(--t) * .3) #8fe3ff; }
+#hand.off .ht { cursor: default; }
+.act.hint { box-shadow: 0 0 0 0.2rem #8fe3ff, 0 0 0.8rem #8fe3ff; }
+#game.side #table { gap: 0.3rem; }
+
+/* ---------- the rules' tile chart and the end of a deal ---------- */
+.chart { display: flex; flex-wrap: wrap; gap: 0.5rem 0.35rem; margin: 0.3rem 0 0.8rem; }
+.chart .ht { cursor: default; }
+.chart .ht { --w: 2.1rem; }
+.chart .nm { font-size: 0.85rem; }
+.last { display: flex; gap: 0.25rem; justify-content: center; margin: 0.2rem 0 0.6rem; }
+.last .tl { --w: 2rem; }
+.res td .bk { margin-left: 0.3rem; }
+
+/* Short screens (phones on their side): your badge, your tiles and the buttons side by side, the message on
+   its own line above them. game.js (fit) sets #table.short when that makes your tiles bigger. */
+#table.short { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "o3 o2 o1" "mid mid mid" "msg msg msg" "me hand btn"; }
+#table.short #bar { display: contents; }
+#table.short #me { grid-area: me; align-self: center; }
+#table.short #me .badge { flex-direction: column; gap: 0; }
+#table.short #msg { grid-area: msg; }
+#table.short #buttons { grid-area: btn; flex-direction: column; align-self: center; gap: 0.4rem; }
+#table.short .act { min-height: 2.6rem; font-size: 1.2rem; padding: 0.3rem 1rem; }
+#table.short #trickInfo { min-height: 1.4rem; font-size: 1.05rem; }
+/* … and the trick two rows high: you in the middle of the bottom row. Its line goes in the message. */
+#table.short #trick { grid-template-areas: ". t2 ." "t3 t0 t1"; grid-template-rows: repeat(2, calc(var(--p) * 2)); }
+#table.short #trickInfo { display: none; }

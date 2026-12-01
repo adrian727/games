@@ -1,9 +1,11 @@
 # CLAUDE.md
 
 The whole of https://games.lckhk.dev/: a list page (`index.html`) and one
-folder per game (`prism/`, `hexwhirl/`, `nudge/`, `mahjong/`, `cards/`).
+folder per game (`prism/`, `hexwhirl/`, `nudge/`, `mahjong/`, `cards/`, `dominoes/`).
 `cards/` holds four card games (`bigtwo/`, `thirteen/`, `bridge/`, `solitaire/`) that
-share `cards/common/` (deck, card faces, text, layout). Plain
+share `cards/common/` (deck, card faces, text, layout). `dominoes/` holds
+Tien Gow (`tiengow/`), sharing `dominoes/common/` (the 32 Chinese dominoes,
+tile faces, text, layout) with later tile games such as 牌九. Plain
 HTML/CSS/JS, no build step, no dependencies. `GAMES.md` is the catalog and the
 rules every game follows; each game's `README.md` covers that game.
 
@@ -41,7 +43,7 @@ no-reply address, set in this repo's git config; leave it that way.
 
 ## Checking changes
 
-- `node --test` inside `nudge/`, `mahjong/` and `cards/` runs their rules
+- `node --test` inside `nudge/`, `mahjong/`, `cards/` and `dominoes/` runs their rules
   tests. Mahjong's play whole games and take about two minutes.
 - `node --check <game>/game.js` catches syntax errors in the others.
 - Layout: screenshot with headless Chrome

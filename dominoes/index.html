@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dominoes</title>
+<!-- The domino games' list. Each game is a folder here; they share ./common (tiles.js, ui.js, dominoes.css). -->
+<link rel="stylesheet" href="common/dominoes.css">
+<style>
+  .fan { display: flex; margin-top: 0.5rem; }
+  .fan .tl { --w: 2.6rem; margin: 0 -0.15rem; }
+  .fan .tl:nth-child(1) { transform: rotate(-14deg) translateY(0.5rem); }
+  .fan .tl:nth-child(2) { transform: rotate(-5deg); }
+  .fan .tl:nth-child(3) { transform: rotate(5deg); }
+  .fan .tl:nth-child(4) { transform: rotate(14deg) translateY(0.5rem); }
+  .big { display: flex; align-items: center; gap: 1rem; }
+  .big .ic { flex: none; font-size: 2rem; width: 3.4rem; height: 3.4rem; border-radius: 0.9rem; display: grid; place-items: center; background: rgba(0,0,0,.2); color: #ffe08a; font-weight: 900; }
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="menu" class="screen">
+    <a class="home" href="../" data-i18n="games">All games</a>
+    <button class="lang" id="langBtn" data-i18n="lang">中文</button>
+    <div class="fan" id="fan"></div>
+    <h1 class="logo" data-i18n="title">Dominoes</h1>
+    <p class="tag" data-i18n="tagline"></p>
+    <a class="big" href="tiengow/"><span class="ic">天</span><span><span data-i18n="tiengow">Tien Gow</span><small data-i18n="tiengowDesc"></small></span></a>
+  </section>
+</div>
+<script src="common/tiles.js"></script>
+<script src="common/ui.js"></script>
+<script>
+  'use strict';
+  TileUI.i18n({
+    en: { title: 'Dominoes', tagline: 'Games with the 32 Chinese dominoes', games: 'All games',
+      tiengow: 'Tien Gow', tiengowDesc: 'Win the last trick · 3 computer players' },
+    'zh-Hant': { title: '骨牌', tagline: '三十二張骨牌的遊戲', games: '所有遊戲',
+      tiengow: '天九', tiengowDesc: '贏最後一手就結・對三位電腦玩家' },
+  });
+  // 天, 九 (4-5), 至尊 (丁三, 二四)
+  TileUI.$('#fan').innerHTML = [0, 23, 31, 28].map(t => TileUI.tileH(t)).join('');
+  TileUI.applyText();
+  TileUI.$('#langBtn').onclick = () => TileUI.toggleLang();
+</script>
+</body>
+</html>

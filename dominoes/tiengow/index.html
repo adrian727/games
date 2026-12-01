@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tien Gow</title>
+<link rel="stylesheet" href="../common/dominoes.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <section id="game" class="screen">
+    <header class="topbar">
+      <a class="icon" href="../" data-i18n-label="allGames">‹</a>
+      <h2 id="title" data-i18n="title">Tien Gow</h2>
+      <button class="icon" data-act="hint" data-i18n-label="hint">💡</button>
+      <button class="icon" data-act="new" data-i18n-label="newGame">↻</button>
+      <button class="icon" data-act="rules" data-i18n-label="rules">?</button>
+      <button class="icon" id="muteBtn" aria-label="Sound">♪</button>
+    </header>
+    <div id="boardWrap">
+      <div id="table">
+        <div class="opp" id="opp3"></div>
+        <div class="opp" id="opp2"></div>
+        <div class="opp" id="opp1"></div>
+        <div id="mid"><div id="trick"><div class="spot at2"></div><div class="spot at3"></div><div class="spot at1"></div><div class="spot at0"></div></div><div id="trickInfo" class="say"></div></div>
+        <div id="bar"><div id="me"></div><div id="msg" class="say"></div><div id="buttons">
+          <button class="act" data-act="discard" id="disBtn" data-i18n="discard">Discard</button>
+          <button class="act go" data-act="play" id="playBtn" data-i18n="play">Play</button></div></div>
+        <div id="hand"></div>
+      </div>
+    </div>
+  </section>
+  <div id="modal" class="hidden"><div class="box"><h2></h2><div class="body"></div><div class="actions"></div></div></div>
+</div>
+<script src="../common/tiles.js"></script>
+<script src="../common/ui.js"></script>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
