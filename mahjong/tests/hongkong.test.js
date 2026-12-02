@@ -2,7 +2,7 @@
 // Rules tests: node --test
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const L = require('../logic.js');
+const L = require('../hongkong/logic.js');
 
 // "123m 55p 789s 111z": m characters, p dots, s bamboo, z honours (1-4 East..North, 5 red, 6 green, 7 white).
 function T(str) {

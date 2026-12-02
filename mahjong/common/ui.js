@@ -1,0 +1,199 @@
+'use strict';
+// Page helpers shared by the mahjong games: tile faces (SVG drawn here, no image files), English and
+// Traditional Chinese text, localStorage, sound, the modal and the stacked or side layout. Everything is
+// on window.MahjongUI. localStorage keys all start with "mahjong-"; the language and sound choices are
+// shared by all the games.
+(function () {
+  const $ = s => document.querySelector(s);
+
+  // ---------- storage ----------
+  const store = {
+    get(k) { try { return localStorage.getItem('mahjong-' + k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem('mahjong-' + k, v); } catch {} },
+    del(k) { try { localStorage.removeItem('mahjong-' + k); } catch {} },
+    json(k) { try { return JSON.parse(localStorage.getItem('mahjong-' + k)); } catch { return null; } },
+    setJson(k, v) { this.set(k, JSON.stringify(v)); },
+  };
+
+  // ---------- text ----------
+  // Text every game uses; each game passes its own strings to i18n(), which win over these.
+  const COMMON = {
+    en: { lang: '中文', ok: 'Got it', cancel: 'Cancel', menu: 'Menu', games: 'All mahjong games', you: 'You',
+      winds: ['East', 'South', 'West', 'North'] },
+    'zh-Hant': { lang: 'EN', ok: '知道了', cancel: '取消', menu: '主選單', games: '所有麻將遊戲', you: '你',
+      winds: ['東', '南', '西', '北'] },
+  };
+  function detectLang() {
+    try { const q = new URLSearchParams(location.search).get('lang'); if (COMMON[q]) return q; } catch {}
+    // One language for the whole site (games-lang); older versions kept their own choice here.
+    let s = null; try { s = localStorage.getItem('games-lang'); } catch {}
+    s = s || store.get('lang'); if (COMMON[s]) return s;
+    const nav = navigator.languages || [navigator.language];
+    return nav.some(l => /^zh-(hant|tw|hk|mo)/i.test(l)) ? 'zh-Hant' : 'en';
+  }
+  const I = { lang: detectLang(), strings: COMMON };
+  function i18n(...sets) {
+    const en = { ...COMMON.en }, zh = { ...COMMON['zh-Hant'] };
+    for (const s of sets) { Object.assign(en, s.en); Object.assign(zh, s['zh-Hant']); }
+    I.strings = { en, 'zh-Hant': zh };
+  }
+  function t(k, vars) {
+    let s = I.strings[I.lang][k] ?? I.strings.en[k] ?? k;
+    if (vars && typeof s === 'string') s = s.replace(/\{(\w+)\}/g, (_, v) => vars[v]);
+    return s;
+  }
+  function applyText() {
+    document.documentElement.lang = I.lang;
+    if (I.strings.en.title) document.title = t('title');
+    for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+    for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel));
+  }
+  function toggleLang() { I.lang = I.lang === 'en' ? 'zh-Hant' : 'en'; try { localStorage.setItem('games-lang', I.lang); } catch {} applyText(); }
+  // Another page may have changed the language while this one sat in the back/forward cache.
+  window.addEventListener('pageshow', e => {
+    let s = null; try { s = localStorage.getItem('games-lang'); } catch {}
+    if (e.persisted && s && s !== I.lang) location.reload();
+  });
+
+  // ---------- tile faces (SVG, generated once) ----------
+  // A face is 60 × 80; .k0 ... .k41 are CSS classes with the faces as backgrounds (see tiles.js for kinds).
+  const FONT = "'PingFang TC','PingFang HK','Hiragino Sans CNS','Noto Sans CJK TC','Noto Sans TC','Microsoft JhengHei','Heiti TC',sans-serif";
+  const INK = '#18224a', RED = '#c8232b', GREEN = '#14804a', BLUE = '#1d52a8';
+  const text = (x, y, size, fill, s) =>
+    `<text x="${x}" y="${y}" font-size="${size}" font-family="${FONT}" font-weight="700" fill="${fill}" text-anchor="middle" dominant-baseline="central">${s}</text>`;
+  const dot = ([x, y, r, col]) => col === 'big'
+    ? `<circle cx="${x}" cy="${y}" r="${r}" fill="${GREEN}"/><circle cx="${x}" cy="${y}" r="${r * .78}" fill="#fbf7ea"/><circle cx="${x}" cy="${y}" r="${r * .6}" fill="${BLUE}"/><circle cx="${x}" cy="${y}" r="${r * .4}" fill="#fbf7ea"/><circle cx="${x}" cy="${y}" r="${r * .26}" fill="${RED}"/>`
+    : `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/><circle cx="${x}" cy="${y}" r="${r * .66}" fill="#fbf7ea"/><circle cx="${x}" cy="${y}" r="${r * .4}" fill="${col}"/>`;
+  const grid = (xs, ys, r, cols) => ys.flatMap((y, i) => xs.map(x => [x, y, r, typeof cols === 'string' ? cols : cols[i]]));
+  const DOTS = {
+    1: [[30, 40, 19, 'big']],
+    2: [[30, 21, 10, GREEN], [30, 59, 10, BLUE]],
+    3: [[15, 16, 8.5, BLUE], [30, 40, 8.5, RED], [45, 64, 8.5, GREEN]],
+    4: grid([18, 42], [22, 58], 9.5, [BLUE, GREEN]),
+    5: [[16, 17, 8.5, BLUE], [44, 17, 8.5, GREEN], [30, 40, 8.5, RED], [16, 63, 8.5, GREEN], [44, 63, 8.5, BLUE]],
+    6: grid([18, 42], [14, 40, 66], 8.5, [GREEN, RED, RED]),
+    7: [[14, 11, 7, GREEN], [30, 21, 7, GREEN], [46, 31, 7, GREEN]].concat(grid([18, 42], [51, 69], 7.5, RED)),
+    8: grid([18, 42], [11, 30, 50, 69], 7.6, BLUE),
+    9: grid([13, 30, 47], [15, 40, 65], 7.6, [BLUE, RED, GREEN]),
+  };
+  const stick = ([x, y, h, col]) => {
+    const dark = col === RED ? '#861a1f' : '#0b5530';
+    return `<rect x="${x - 3.6}" y="${y - h / 2}" width="7.2" height="${h}" rx="3.6" fill="${col}"/>` +
+      `<rect x="${x - 4.4}" y="${y - 1.1}" width="8.8" height="2.2" rx="1.1" fill="${dark}"/>` +
+      `<rect x="${x - 1}" y="${y - h / 2 + 2}" width="2" height="${h - 4}" rx="1" fill="#fbf7ea" opacity=".35"/>`;
+  };
+  const sticks = (xs, ys, h, cols) => ys.flatMap((y, i) => xs.map((x, j) => [x, y, h, typeof cols === 'function' ? cols(i, j) : cols]));
+  const BAMBOO = {
+    2: sticks([30], [23, 57], 26, GREEN),
+    3: [[30, 22, 26, GREEN], [18, 58, 26, GREEN], [42, 58, 26, GREEN]],
+    4: sticks([19, 41], [23, 57], 26, GREEN),
+    5: sticks([15, 45], [22, 58], 24, GREEN).concat([[30, 40, 24, RED]]),
+    6: sticks([15, 30, 45], [23, 57], 26, GREEN),
+    7: [[30, 13, 20, RED]].concat(sticks([15, 30, 45], [40, 66], 21, GREEN)),
+    8: sticks([12, 24, 36, 48], [23, 57], 26, GREEN),
+    9: sticks([15, 30, 45], [14, 40, 66], 21, (i, j) => (j === 1 ? RED : GREEN)),
+  };
+  function faceSVG(k) {
+    let s = '';
+    if (k < 9) s = text(30, 23, 27, INK, '一二三四五六七八九'[k]) + text(30, 57, 31, RED, '萬');
+    else if (k < 18) s = DOTS[k - 8].map(dot).join('');
+    else if (k < 27) {
+      s = k === 18
+        ? `<circle cx="30" cy="15" r="7" fill="${RED}"/>` + stick([30, 47, 44, GREEN]).replace('width="7.2"', 'width="9"')
+        : BAMBOO[k - 17].map(stick).join('');
+    } else if (k < 31) s = text(30, 41, 44, INK, '東南西北'[k - 27]);
+    else if (k === 31) s = text(30, 41, 46, RED, '中');
+    else if (k === 32) s = text(30, 41, 46, GREEN, '發');
+    else if (k === 33) s = `<rect x="12" y="13" width="36" height="54" rx="4" fill="none" stroke="${BLUE}" stroke-width="4"/><rect x="18" y="19" width="24" height="42" rx="2" fill="none" stroke="${BLUE}" stroke-width="1.6"/>`;
+    else {
+      const season = k >= 38, col = season ? '#1f6fb2' : '#b5306e';
+      s = text(12, 13, 15, col, ((k - 34) % 4) + 1) + text(32, 46, 32, col, (season ? '春夏秋冬' : '梅蘭菊竹')[(k - 34) % 4]) +
+        `<path d="M8 72 q10 -8 22 0 t22 0" fill="none" stroke="${col}" stroke-width="2" opacity=".5"/>`;
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 80">${s}</svg>`;
+  }
+  (function injectFaces() {
+    let css = '';
+    for (let k = 0; k < 42; k++) css += `.k${k}{background-image:url("data:image/svg+xml,${encodeURIComponent(faceSVG(k))}")}\n`;
+    const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  })();
+  const tileH = (k, cls = '') => `<i class="tile k${k} ${cls}"></i>`;
+  const backH = (cls = '') => `<i class="tile back ${cls}"></i>`;
+
+  // ---------- sound (WebAudio synth, no files) ----------
+  let actx = null, muted = store.get('muted') === '1';
+  function audio() {
+    if (muted) return null;
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } }
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+  function tone(freq, dur, type = 'sine', vol = .1, when = 0) {
+    const a = audio(); if (!a) return;
+    const t0 = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + dur + .02);
+  }
+  const SFX = {
+    clack: () => { tone(1400, .03, 'square', .035); tone(700, .06, 'triangle', .06, .01); },
+    turn: () => { tone(660, .12, 'sine', .07); tone(880, .16, 'sine', .07, .1); },
+    call: () => { tone(392, .12, 'triangle', .09); tone(523, .18, 'triangle', .09, .1); },
+    flower: () => tone(988, .2, 'sine', .06),
+    bad: () => tone(180, .18, 'square', .04),
+    win: () => [0, 4, 7, 12, 16].forEach((s, i) => tone(523 * Math.pow(2, s / 12), .3, 'triangle', .08, i * .09)),
+    lose: () => [7, 4, 0].forEach((s, i) => tone(392 * Math.pow(2, s / 12), .3, 'triangle', .06, i * .14)),
+  };
+  function setupMute(btn) {
+    btn.classList.toggle('off', muted);
+    btn.addEventListener('click', () => { muted = !muted; store.set('muted', muted ? '1' : '0'); btn.classList.toggle('off', muted); });
+  }
+
+  // ---------- modal ----------
+  // showModal(title, html, [[label, fn, primary], ...], { wide, left, dismiss }): dismiss lets Esc close it.
+  let modalDismiss = false;
+  function showModal(title, body, actions, opt = {}) {
+    const m = $('#modal');
+    modalDismiss = !!opt.dismiss;
+    m.querySelector('.card').classList.toggle('wide', !!opt.wide);
+    m.querySelector('h2').textContent = title;
+    const b = m.querySelector('.body'); b.innerHTML = body; b.classList.toggle('left', !!opt.left);
+    const a = m.querySelector('.actions'); a.innerHTML = '';
+    for (const [label, fn, primary] of actions) {
+      const btn = document.createElement('button');
+      btn.textContent = label; if (primary) btn.className = 'primary';
+      btn.onclick = () => { m.classList.add('hidden'); audio(); fn && fn(); };
+      a.appendChild(btn);
+    }
+    m.classList.remove('hidden');
+    m.querySelector('.card').scrollTop = 0;
+  }
+  const hideModal = () => $('#modal').classList.add('hidden');
+  const modalOpen = () => !$('#modal').classList.contains('hidden');
+  const info = (title, body) => showModal(title, body, [[t('ok'), null, true]], { left: true, dismiss: true });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && modalOpen() && modalDismiss) hideModal(); });
+
+  // ---------- layout ----------
+  // Put the top bar above the board, or as a column beside it (#game.side), whichever lets fit() (which
+  // sizes the board and returns how big the tiles came out) make the tiles bigger.
+  function layout(fit) {
+    const g = $('#game'), wrap = $('#boardWrap');
+    const pick = () => {
+      if (g.classList.contains('hidden')) return;
+      g.classList.remove('side'); const stacked = fit();
+      g.classList.add('side'); const beside = fit();
+      if (beside <= stacked * 1.03) { g.classList.remove('side'); fit(); }
+    };
+    window.addEventListener('resize', pick);
+    new ResizeObserver(() => { if (!g.classList.contains('hidden')) fit(); }).observe(wrap);
+    return pick;
+  }
+  const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const signed = n => (n > 0 ? '+' + n : String(n));
+  const sign = n => (n > 0 ? 'pos' : n < 0 ? 'neg' : '');
+
+  window.MahjongUI = {
+    $, store, i18n, t, applyText, toggleLang, get lang() { return I.lang; }, get strings() { return I.strings[I.lang]; },
+    faceSVG, tileH, backH, audio, SFX, setupMute, showModal, hideModal, modalOpen, info, layout, remPx, signed, sign,
+  };
+})();

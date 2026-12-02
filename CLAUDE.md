@@ -2,11 +2,16 @@
 
 The whole of https://games.lckhk.dev/: a list page (`index.html`) and one
 folder per game (`prism/`, `hexwhirl/`, `nudge/`, `mahjong/`, `cards/`, `dominoes/`).
+`mahjong/` holds Hong Kong (`hongkong/`), Taiwanese (`taiwan/`) and Riichi (`riichi/`)
+mahjong, which share `mahjong/common/` (tiles, faces, text, and `table.js`, the
+four-player table page), and Mahjong Solitaire (`solitaire/`, a 3D board in three.js).
 `cards/` holds four card games (`bigtwo/`, `thirteen/`, `bridge/`, `solitaire/`) that
 share `cards/common/` (deck, card faces, text, layout). `dominoes/` holds
 Tien Gow (`tiengow/`), sharing `dominoes/common/` (the 32 Chinese dominoes,
 tile faces, text, layout) with later tile games such as 牌九. Plain
-HTML/CSS/JS, no build step, no dependencies. `GAMES.md` is the catalog and the
+HTML/CSS/JS, no build step, no dependencies except one: three.js for Mahjong
+Solitaire, vendored as a single classic script in `mahjong/solitaire/vendor/`
+(made by `make-three.py` there; never load it from a CDN). `GAMES.md` is the catalog and the
 rules every game follows; each game's `README.md` covers that game.
 
 ## Deploying is pushing
@@ -35,8 +40,14 @@ no-reply address, set in this repo's git config; leave it that way.
   board. The players include older people: keep text and buttons big.
 - Relative URLs only (each game is served under `/<folder>/`).
 - `localStorage` keys start with the game's name; all games share one origin.
+  The exception is `games-lang`: the language choice, shared by every game and
+  the list page (read it first, write it when the player switches).
 - English and Traditional Chinese for all text (`STRINGS` or the game's
   equivalent); `?lang=en` / `?lang=zh-Hant` force one.
+- Every game's menu links back to the list above it (`<a class="home" href="../">`).
+- Portrait-only on phones, for games too cramped on a phone on its side:
+  `<html class="portrait-only">` and a link to the root `portrait.css`. Use it
+  only where landscape really doesn't work; the side layout is the default.
 - Original games only: no names, art or sounds from existing games.
 - Adding or removing a game: see `GAMES.md` (folder, card in `index.html`,
   row in `GAMES.md`, same commit).
@@ -44,7 +55,9 @@ no-reply address, set in this repo's git config; leave it that way.
 ## Checking changes
 
 - `node --test` inside `nudge/`, `mahjong/`, `cards/` and `dominoes/` runs their rules
-  tests. Mahjong's play whole games and take about two minutes.
+  tests. Mahjong's play whole games of all three table games and take about half a minute.
+- Mahjong Solitaire needs WebGL: for headless screenshots add
+  `--use-angle=swiftshader --enable-unsafe-swiftshader`.
 - `node --check <game>/game.js` catches syntax errors in the others.
 - Layout: screenshot with headless Chrome
   (`"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --window-size=W,H --virtual-time-budget=3000 --screenshot=out.png file://…/index.html#<mode>`).

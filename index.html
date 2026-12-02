@@ -22,33 +22,70 @@
   .icon { flex: none; width: 4.25rem; height: 4.25rem; border-radius: 1rem; display: grid; place-items: center; font-size: 2.25rem; }
   .card b { display: block; font-size: 1.5rem; }
   .card span { font-size: 1.0625rem; opacity: .8; }
+  .lang { position: absolute; top: 0.75rem; right: 0.75rem; padding: 0.375rem 0.875rem; border-radius: 0.625rem; font: inherit; font-size: 1.125rem;
+    color: inherit; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.1); cursor: pointer; }
 </style>
-<h1>Games</h1>
-<p class="sub">遊戲</p>
+<button class="lang" id="langBtn">中文</button>
+<h1 data-t="title">Games</h1>
+<p class="sub" data-t="sub">Pick a game</p>
 <div class="grid">
   <a class="card" href="prism/">
     <div class="icon" style="background:linear-gradient(135deg,#ff5a7a,#ffb347,#4dbbff,#b77dff)">💎</div>
-    <div><b>Prism Drop</b><span>Match-three puzzle · 三消益智遊戲</span></div>
+    <div><b data-t="prism">Prism Drop</b><span data-t="prismDesc">Match-three puzzle</span></div>
   </a>
   <a class="card" href="hexwhirl/">
     <div class="icon" style="background:linear-gradient(135deg,#ff5d73,#ffd93d,#3ddc84,#3fa7ff)">⬢</div>
-    <div><b>Hexwhirl</b><span>Turn the hexes · 轉動六角格</span></div>
+    <div><b data-t="hexwhirl">Hexwhirl</b><span data-t="hexwhirlDesc">Turn the hexes</span></div>
   </a>
   <a class="card" href="nudge/">
     <div class="icon" style="background:linear-gradient(135deg,#ffe08a,#ff9f5a,#f45d8a,#a66be0)">🔢</div>
-    <div><b>Nudge</b><span>Swipe and merge tiles · 滑動合併方塊</span></div>
+    <div><b data-t="nudge">Nudge</b><span data-t="nudgeDesc">Swipe and merge tiles</span></div>
   </a>
   <a class="card" href="mahjong/">
     <div class="icon" style="background:linear-gradient(135deg,#2fae6e,#17704a);font-family:'PingFang TC','Noto Sans TC',sans-serif;color:#ffe08a;font-weight:900">中</div>
-    <div><b>Mahjong</b><span>Hong Kong rules vs 3 computer players · 香港麻雀</span></div>
+    <div><b data-t="mahjong">Mahjong</b><span data-t="mahjongDesc">Hong Kong, Taiwanese and Riichi vs 3 computer players, and Mahjong Solitaire in 3D</span></div>
   </a>
   <a class="card" href="cards/">
     <div class="icon" style="background:linear-gradient(135deg,#fffdf7,#e8e2d0);color:#c8102e">♥</div>
-    <div><b>Cards</b><span>Big Two, Thirteen, Bridge, Solitaire · 鋤大D、十三張、橋牌、接龍</span></div>
+    <div><b data-t="cards">Cards</b><span data-t="cardsDesc">Big Two, Thirteen, Bridge, Solitaire</span></div>
   </a>
   <a class="card" href="dominoes/">
     <div class="icon" style="background:linear-gradient(135deg,#2c2b33,#121117);font-family:'PingFang TC','Noto Sans TC',sans-serif;color:#ffe08a;font-weight:900">天</div>
-    <div><b>Dominoes</b><span>Tien Gow vs 3 computer players · 天九</span></div>
+    <div><b data-t="dominoes">Dominoes</b><span data-t="dominoesDesc">Tien Gow vs 3 computer players</span></div>
   </a>
 </div>
+<script>
+  // English or Traditional Chinese. The choice (games-lang in localStorage) is shared by every game here.
+  const TEXT = {
+    en: { lang: '中文', title: 'Games', sub: 'Pick a game', prism: 'Prism Drop', prismDesc: 'Match-three puzzle',
+      hexwhirl: 'Hexwhirl', hexwhirlDesc: 'Turn the hexes', nudge: 'Nudge', nudgeDesc: 'Swipe and merge tiles',
+      mahjong: 'Mahjong', mahjongDesc: 'Hong Kong, Taiwanese and Riichi vs 3 computer players, and Mahjong Solitaire in 3D',
+      cards: 'Cards', cardsDesc: 'Big Two, Thirteen, Bridge, Solitaire', dominoes: 'Dominoes', dominoesDesc: 'Tien Gow vs 3 computer players' },
+    'zh-Hant': { lang: 'EN', title: '遊戲', sub: '選一個遊戲', prism: 'Prism Drop', prismDesc: '三消益智遊戲',
+      hexwhirl: 'Hexwhirl', hexwhirlDesc: '轉動六角格', nudge: 'Nudge', nudgeDesc: '滑動合併方塊',
+      mahjong: '麻將', mahjongDesc: '香港麻雀、台灣麻將、日本麻將對三位電腦玩家，還有立體麻將對對碰',
+      cards: '撲克', cardsDesc: '鋤大D、十三張、橋牌、接龍', dominoes: '骨牌', dominoesDesc: '天九・對三位電腦玩家' },
+  };
+  function detect() {
+    const q = new URLSearchParams(location.search).get('lang'); if (TEXT[q]) return q;
+    let s = null; try { s = localStorage.getItem('games-lang'); } catch {}
+    if (TEXT[s]) return s;
+    return (navigator.languages || [navigator.language]).some(l => /^zh-(hant|tw|hk|mo)/i.test(l)) ? 'zh-Hant' : 'en';
+  }
+  let lang = detect();
+  function apply() {
+    document.documentElement.lang = lang;
+    document.title = TEXT[lang].title;
+    document.getElementById('langBtn').textContent = TEXT[lang].lang;
+    for (const el of document.querySelectorAll('[data-t]')) el.textContent = TEXT[lang][el.dataset.t];
+  }
+  document.getElementById('langBtn').onclick = () => {
+    lang = lang === 'en' ? 'zh-Hant' : 'en';
+    try { localStorage.setItem('games-lang', lang); } catch {}
+    apply();
+  };
+  // Coming back from a game where the language was changed.
+  window.addEventListener('pageshow', () => { const l = detect(); if (l !== lang) { lang = l; apply(); } });
+  apply();
+</script>
 </html>

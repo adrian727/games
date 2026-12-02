@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" class="portrait-only">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mahjong Solitaire</title>
+<link rel="stylesheet" href="../common/mahjong.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../../portrait.css">
+</head>
+<body>
+<div id="app">
+  <section id="menu" class="screen">
+    <a class="home" href="../" data-i18n="games">All mahjong games</a>
+    <button class="lang" id="langBtn" data-i18n="lang">中文</button>
+    <div class="logoTiles"><i class="tile k34"></i><i class="tile k9"></i><i class="tile k9"></i></div>
+    <h1 class="logo" data-i18n="title">Mahjong Solitaire</h1>
+    <p class="tag" data-i18n="tagline"></p>
+    <button class="big hidden" id="continueBtn" data-act="continue"><span data-i18n="continue">Continue</span><small id="continueDesc"></small></button>
+    <div id="layouts"></div>
+    <div class="levels"><span data-i18n="light">Light up free tiles:</span>
+      <button class="seg" data-light="on" data-i18n="on">On</button><button class="seg" data-light="off" data-i18n="off">Off</button></div>
+    <p class="stats" id="stats"></p>
+    <div class="links"><button class="link" data-act="how" data-i18n="howTo">How to play</button></div>
+  </section>
+
+  <section id="game" class="screen hidden">
+    <header class="topbar">
+      <button class="icon" data-act="menu" data-i18n-label="menu">‹</button>
+      <div id="hud"></div>
+      <button class="icon" data-act="hint" data-i18n-label="hint">💡</button>
+      <button class="icon" data-act="undo" id="undoBtn" data-i18n-label="undo">↶</button>
+      <button class="icon" data-act="shuffle" data-i18n-label="shuffle">🔀</button>
+      <button class="icon" data-act="view" data-i18n-label="view">👁</button>
+      <button class="icon" id="muteBtn" aria-label="Sound">♪</button>
+    </header>
+    <div id="boardWrap"></div>
+  </section>
+
+  <div id="modal" class="hidden"><div class="card"><h2></h2><div class="body"></div><div class="actions"></div></div></div>
+</div>
+<script src="../common/tiles.js"></script>
+<script src="../common/ui.js"></script>
+<script src="vendor/three.js"></script>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

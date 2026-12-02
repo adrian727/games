@@ -23,7 +23,7 @@ const PALETTE = [
 // ---------- i18n ----------
 const STRINGS = {
   en: {
-    tagline: 'turn the hexes', lang: '中文', howTo: 'How to play', howTitle: 'How to play', ok: 'Got it',
+    tagline: 'turn the hexes', lang: '中文', allGames: 'All games', howTo: 'How to play', howTitle: 'How to play', ok: 'Got it',
     classic: 'Classic', zen: 'Zen', rush: 'Rush',
     classicDesc: 'Clear the bombs before they count down.', zenDesc: 'No bombs, no clock. Just turn.',
     rushDesc: 'Score as much as you can in 3 minutes.',
@@ -39,7 +39,7 @@ const STRINGS = {
 <p><b>Bombs</b> (Classic): each one counts down every time you clear something. Clear it before it reaches 0.</p>`,
   },
   'zh-Hant': {
-    tagline: '轉動六角格', lang: 'EN', howTo: '玩法', howTitle: '玩法', ok: '知道了',
+    tagline: '轉動六角格', lang: 'EN', allGames: '所有遊戲', howTo: '玩法', howTitle: '玩法', ok: '知道了',
     classic: '經典模式', zen: '禪模式', rush: '限時模式',
     classicDesc: '在炸彈倒數完之前把它消除。', zenDesc: '沒有炸彈、沒有時限，盡情轉動。',
     rushDesc: '在 3 分鐘內盡量拿高分。',
@@ -57,7 +57,8 @@ const STRINGS = {
 };
 function detectLang() {
   try { const q = new URLSearchParams(location.search).get('lang'); if (STRINGS[q]) return q; } catch {}
-  try { const s = localStorage.getItem('hexwhirl-lang'); if (STRINGS[s]) return s; } catch {}
+  // One language for the whole site (games-lang); older versions kept their own choice (hexwhirl-lang).
+  try { const s = localStorage.getItem('games-lang') || localStorage.getItem('hexwhirl-lang'); if (STRINGS[s]) return s; } catch {}
   const nav = (typeof navigator !== 'undefined' && (navigator.languages || [navigator.language])) || [];
   return nav.some(l => /^zh-(hant|tw|hk|mo)/i.test(l)) ? 'zh-Hant' : 'en';
 }
@@ -797,7 +798,7 @@ document.addEventListener('click', e => {
 });
 $('#langBtn').onclick = () => {
   lang = lang === 'en' ? 'zh-Hant' : 'en';
-  store.set('hexwhirl-lang', lang);
+  try { localStorage.setItem('games-lang', lang); } catch {};
   applyStaticText(); renderMenu();
 };
 $('#muteBtn').onclick = () => {
@@ -826,3 +827,5 @@ const deep = location.hash.slice(1);
 if (['classic', 'zen', 'rush'].includes(deep)) startGame(deep);
 if (new URLSearchParams(location.search).has('debug')) window.HW = { G, findMove, hasMatch, findMatches, turn, TRIPLES, RING, mk, tripleTarget, ringTarget, resolve };
 requestAnimationFrame(frame);
+// Another page may have changed the language while this one sat in the back/forward cache.
+window.addEventListener('pageshow', e => { try { if (e.persisted && localStorage.getItem('games-lang') && localStorage.getItem('games-lang') !== lang) location.reload(); } catch {} });

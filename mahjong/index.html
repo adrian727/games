@@ -1,56 +1,53 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="portrait-only">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mahjong</title>
-<link rel="stylesheet" href="style.css">
+<!-- The mahjong games' list. Each game is a folder here; they share ./common (tiles.js, ui.js, table.js, mahjong.css). -->
+<script>
+  // Before the games moved into folders, Hong Kong mahjong lived here: send its old "#play" links on.
+  if (location.hash === '#play') location.replace('hongkong/' + location.search + '#play');
+</script>
+<link rel="stylesheet" href="common/mahjong.css">
+<link rel="stylesheet" href="../portrait.css">
+<style>
+  .big { display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit; }
+  .big .ic { flex: none; font-size: 2rem; width: 3.4rem; height: 3.4rem; border-radius: 0.9rem; display: grid; place-items: center;
+    background: rgba(0,0,0,.2); color: #ffe08a; font-weight: 900; font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+</style>
 </head>
 <body>
 <div id="app">
   <section id="menu" class="screen">
+    <a class="home" href="../" data-i18n="allGames">All games</a>
     <button class="lang" id="langBtn" data-i18n="lang">中文</button>
     <div class="logoTiles"><i class="tile k31"></i><i class="tile k32"></i><i class="tile k33"></i></div>
     <h1 class="logo" data-i18n="title">Mahjong</h1>
-    <p class="tag" data-i18n="tagline">Hong Kong rules</p>
-    <button class="big hidden" id="continueBtn" data-act="continue"><span data-i18n="continue">Continue</span><small id="continueDesc"></small></button>
-    <button class="big" data-act="east"><span data-i18n="east">One round</span><small data-i18n="eastDesc"></small></button>
-    <button class="big" data-act="full"><span data-i18n="full">Full game</span><small data-i18n="fullDesc"></small></button>
-    <div class="levels"><span data-i18n="level">Computer players</span>
-      <button class="seg" data-level="easy" data-i18n="easy">Easy</button><button class="seg" data-level="normal" data-i18n="normal">Normal</button></div>
-    <p class="stats" id="stats"></p>
-    <div class="links"><button class="link" data-act="how" data-i18n="howTo">How to play</button><button class="link" data-act="faan" data-i18n="faanTable">Faan table</button></div>
+    <p class="tag" data-i18n="tagline"></p>
+    <a class="big" href="hongkong/"><span class="ic">港</span><span><span data-i18n="hongkong">Hong Kong</span><small data-i18n="hongkongDesc"></small></span></a>
+    <a class="big" href="taiwan/"><span class="ic">台</span><span><span data-i18n="taiwan">Taiwanese</span><small data-i18n="taiwanDesc"></small></span></a>
+    <a class="big" href="riichi/"><span class="ic">立</span><span><span data-i18n="riichi">Riichi</span><small data-i18n="riichiDesc"></small></span></a>
+    <a class="big" href="solitaire/"><span class="ic">疊</span><span><span data-i18n="solitaire">Solitaire</span><small data-i18n="solitaireDesc"></small></span></a>
   </section>
-
-  <section id="game" class="screen hidden">
-    <header class="topbar">
-      <button class="icon" data-act="menu" aria-label="Menu">‹</button>
-      <h2 id="gameTitle"></h2>
-      <button class="icon" data-act="faan" aria-label="Faan table">番</button>
-      <button class="icon" id="hintBtn" aria-label="Hints">💡</button>
-      <button class="icon" id="muteBtn" aria-label="Sound">♪</button>
-    </header>
-    <div id="boardWrap">
-      <div id="table">
-        <div class="opp" id="opp1"></div>
-        <div class="opp" id="opp2"></div>
-        <div class="opp" id="opp3"></div>
-        <div id="center">
-          <div class="pond" id="pond2"></div>
-          <div class="pond" id="pond3"></div>
-          <div id="info"></div>
-          <div class="pond" id="pond1"></div>
-          <div class="pond" id="pond0"></div>
-        </div>
-        <div id="bar"><div id="me"></div><div id="actions"></div><div id="myFlowers" class="flowers"></div></div>
-        <div id="hand"></div>
-      </div>
-    </div>
-  </section>
-
-  <div id="modal" class="hidden"><div class="card"><h2></h2><div class="body"></div><div class="actions"></div></div></div>
 </div>
-<script src="logic.js"></script>
-<script src="game.js"></script>
+<script src="common/ui.js"></script>
+<script>
+  'use strict';
+  MahjongUI.i18n({
+    en: { title: 'Mahjong', tagline: 'Four ways to play with mahjong tiles', allGames: 'All games',
+      hongkong: 'Hong Kong Mahjong', hongkongDesc: '13 tiles, 3 faan to win · 3 computer players',
+      taiwan: 'Taiwanese Mahjong', taiwanDesc: '16 tiles, paid by tai · 3 computer players',
+      riichi: 'Riichi Mahjong', riichiDesc: 'Japanese rules: riichi, yaku and dora · 3 computer players',
+      solitaire: 'Mahjong Solitaire', solitaireDesc: 'Take away matching pairs from a 3D stack of tiles' },
+    'zh-Hant': { title: '麻將', tagline: '四種麻將玩法', allGames: '所有遊戲',
+      hongkong: '香港麻雀', hongkongDesc: '十三張・三番起糊・對三位電腦玩家',
+      taiwan: '台灣麻將', taiwanDesc: '十六張・按台計分・對三位電腦玩家',
+      riichi: '日本麻將', riichiDesc: '立直、役和寶牌・對三位電腦玩家',
+      solitaire: '麻將對對碰', solitaireDesc: '從立體牌陣中兩張兩張拿走相同的牌' },
+  });
+  MahjongUI.applyText();
+  MahjongUI.$('#langBtn').onclick = () => MahjongUI.toggleLang();
+</script>
 </body>
 </html>

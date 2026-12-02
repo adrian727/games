@@ -54,7 +54,7 @@ const STRINGS = {
   en: {
     tagline: 'a match-three puzzle', classic: 'Classic', puzzle: 'Puzzle', puzzleDesc: 'Levels with goals and a move limit.',
     powerGems: 'Power gems', levelBonus: 'Level-up bonus', timer: 'Timer', on: 'On', off: 'Off', min: '{n} min',
-    puzzleLevels: 'Puzzle levels', hint: 'Hint', lang: '中文',
+    puzzleLevels: 'Puzzle levels', hint: 'Hint', lang: '中文', allGames: 'All games',
     descEndless: 'Endless. Play until no moves are left.', descTimed: 'Score as much as you can in {n} min.',
     descNoPower: ' No power gems.', descBonus: ' Full bar sets off a bonus.',
     bestFor: 'Best ({v}): {n}', vClassic: 'Classic', vOriginal: 'Original', vBonus: 'Bonus',
@@ -74,7 +74,7 @@ const STRINGS = {
   'zh-Hant': {
     tagline: '三消益智遊戲', classic: '經典模式', puzzle: '關卡模式', puzzleDesc: '有目標和步數限制的關卡。',
     powerGems: '特殊寶石', levelBonus: '升級紅利', timer: '計時', on: '開', off: '關', min: '{n} 分鐘',
-    puzzleLevels: '關卡', hint: '提示', lang: 'EN',
+    puzzleLevels: '關卡', hint: '提示', lang: 'EN', allGames: '所有遊戲',
     descEndless: '無限模式，直到無法再移動為止。', descTimed: '在 {n} 分鐘內盡量拿高分。',
     descNoPower: '沒有特殊寶石。', descBonus: '填滿寶石計量器可獲得紅利！',
     bestFor: '最高分（{v}）：{n}', vClassic: '經典', vOriginal: '原版', vBonus: '紅利',
@@ -94,7 +94,8 @@ const STRINGS = {
 };
 function detectLang() {
   try { const q = new URLSearchParams(location.search).get('lang'); if (STRINGS[q]) return q; } catch {}
-  try { const s = localStorage.getItem('prismdrop-lang'); if (STRINGS[s]) return s; } catch {}
+  // One language for the whole site (games-lang); older versions kept their own choice (prismdrop-lang).
+  try { const s = localStorage.getItem('games-lang') || localStorage.getItem('prismdrop-lang'); if (STRINGS[s]) return s; } catch {}
   const nav = (typeof navigator !== 'undefined' && (navigator.languages || [navigator.language])) || [];
   return nav.some(l => /^zh-(hant|tw|hk|mo)/i.test(l)) ? 'zh-Hant' : 'en';
 }
@@ -1173,7 +1174,7 @@ window.addEventListener('resize', resize);
 window.visualViewport?.addEventListener('resize', resize);
 $('#langBtn').onclick = () => {
   lang = lang === 'en' ? 'zh-Hant' : 'en';
-  try { localStorage.setItem('prismdrop-lang', lang); } catch {}
+  try { localStorage.setItem('games-lang', lang); } catch {}
   applyStaticText(); renderOpts();
 };
 applyStaticText();
@@ -1184,3 +1185,5 @@ if (hash === 'classic') startGame('classic');
 else if (hash === 'levels') showLevels();
 else if (lm && LEVELS[lm[1] - 1]) startGame('puzzle', lm[1] - 1);
 else showMenu();
+// Another page may have changed the language while this one sat in the back/forward cache.
+window.addEventListener('pageshow', e => { try { if (e.persisted && localStorage.getItem('games-lang') && localStorage.getItem('games-lang') !== lang) location.reload(); } catch {} });

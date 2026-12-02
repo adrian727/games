@@ -10,14 +10,26 @@ minute or two (the repo's Actions tab shows each Pages build).
 | Prism Drop | [`/prism/`](https://games.lckhk.dev/prism/) | [`prism/`](prism/) | Match-three: Classic (endless, options) and 12 puzzle levels |
 | Hexwhirl | [`/hexwhirl/`](https://games.lckhk.dev/hexwhirl/) | [`hexwhirl/`](hexwhirl/) | Turn three hexes to make triangles: Classic (bombs), Zen, Rush |
 | Nudge | [`/nudge/`](https://games.lckhk.dev/nudge/) | [`nudge/`](nudge/) | Sliding-tile merge: Step (Threes-like) and Glide (2048-like) |
-| Mahjong | [`/mahjong/`](https://games.lckhk.dev/mahjong/) | [`mahjong/`](mahjong/) | Hong Kong mahjong (3 faan minimum, half-spicy) against 3 computer players |
+| Mahjong | [`/mahjong/`](https://games.lckhk.dev/mahjong/) | [`mahjong/`](mahjong/) | Hong Kong (3 faan minimum), Taiwanese (16 tiles, tai) and Riichi (Japanese) mahjong against 3 computer players, and Mahjong Solitaire in 3D; one shared tile and table module |
 | Cards | [`/cards/`](https://games.lckhk.dev/cards/) | [`cards/`](cards/) | Big Two and 十三張 (Hong Kong rules) against 3 computer players, contract bridge with a computer partner, and Solitaire (turn 1 or 3, limited passes); one shared card module |
 | Dominoes | [`/dominoes/`](https://games.lckhk.dev/dominoes/) | [`dominoes/`](dominoes/) | 天九 (Tien Gow, Hong Kong style) against 3 computer players; one shared tile module for later games such as 牌九 |
 
 This repo is public, and so is everything in it. All games are plain
-HTML/CSS/JS with no build step,
-English and Traditional Chinese, and `localStorage` keys prefixed with the
-game's name (they share one origin).
+HTML/CSS/JS with no build step, in English and Traditional Chinese, with
+`localStorage` keys prefixed with the game's name (they share one origin).
+The one exception is `games-lang`, the language choice, which every game and
+the list page read and write, so choosing a language anywhere sets it for all.
+Every game's menu has a link back to the list it came from (`../`).
+
+A game that doesn't work on a phone on its side can be made portrait-only:
+`<html class="portrait-only">` plus a link to the site's `portrait.css`
+(`../../portrait.css` from a game two folders down). On a phone in landscape
+it covers the page with "turn your phone upright"; tablets and desktops are
+unaffected. Mahjong (all of it), Bridge, Big Two and 十三張 use it.
+
+The one library is three.js, for Mahjong Solitaire's 3D board: a single
+vendored file (`mahjong/solitaire/vendor/three.js`, see that game's README),
+not loaded from a CDN.
 
 The players include older people, so every game fills the screen and keeps text
 and buttons big. Size the CSS in `rem` with

@@ -19,7 +19,7 @@ function tileColors(v, mode) {
 // ---------- i18n ----------
 const STRINGS = {
   en: {
-    tagline: 'swipe, merge, grow', lang: '中文', howTo: 'How to play', howTitle: 'How to play', ok: 'Got it',
+    tagline: 'swipe, merge, grow', lang: '中文', allGames: 'All games', howTo: 'How to play', howTitle: 'How to play', ok: 'Got it',
     step: 'Step', glide: 'Glide',
     stepDesc: 'Every tile moves one cell. 1 + 2 make 3; then match equals.',
     glideDesc: 'Tiles slide all the way. Match equals to double them.',
@@ -36,7 +36,7 @@ const STRINGS = {
 <p>Your game is saved as you play: leave and come back to it any time.</p>`,
   },
   'zh-Hant': {
-    tagline: '滑動・合併・長大', lang: 'EN', howTo: '玩法', howTitle: '玩法', ok: '知道了',
+    tagline: '滑動・合併・長大', lang: 'EN', allGames: '所有遊戲', howTo: '玩法', howTitle: '玩法', ok: '知道了',
     step: '一步模式', glide: '滑行模式',
     stepDesc: '每次所有方塊只移動一格。1 + 2 = 3，之後相同的合併。',
     glideDesc: '方塊一直滑到盡頭，相同的合併翻倍。',
@@ -55,7 +55,8 @@ const STRINGS = {
 };
 function detectLang() {
   try { const q = new URLSearchParams(location.search).get('lang'); if (STRINGS[q]) return q; } catch {}
-  try { const s = localStorage.getItem('nudge-lang'); if (STRINGS[s]) return s; } catch {}
+  // One language for the whole site (games-lang); older versions kept their own choice (nudge-lang).
+  try { const s = localStorage.getItem('games-lang') || localStorage.getItem('nudge-lang'); if (STRINGS[s]) return s; } catch {}
   const nav = (typeof navigator !== 'undefined' && (navigator.languages || [navigator.language])) || [];
   return nav.some(l => /^zh-(hant|tw|hk|mo)/i.test(l)) ? 'zh-Hant' : 'en';
 }
@@ -374,7 +375,7 @@ $('#newBtn').onclick = () => {
 };
 $('#langBtn').onclick = () => {
   lang = lang === 'en' ? 'zh-Hant' : 'en';
-  store.set('nudge-lang', lang);
+  try { localStorage.setItem('games-lang', lang); } catch {};
   applyStaticText(); renderMenu();
 };
 $('#muteBtn').onclick = () => {
@@ -391,3 +392,5 @@ renderMenu();
 const deep = location.hash.slice(1);
 if (deep === 'step' || deep === 'glide') start(deep);
 if (new URLSearchParams(location.search).has('debug')) window.NG = { G, doMove, start, L };
+// Another page may have changed the language while this one sat in the back/forward cache.
+window.addEventListener('pageshow', e => { try { if (e.persisted && localStorage.getItem('games-lang') && localStorage.getItem('games-lang') !== lang) location.reload(); } catch {} });

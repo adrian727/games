@@ -34,7 +34,9 @@
   };
   function detectLang() {
     try { const q = new URLSearchParams(location.search).get('lang'); if (COMMON[q]) return q; } catch {}
-    const s = store.get('lang'); if (COMMON[s]) return s;
+    // One language for the whole site (games-lang); older versions kept their own choice here.
+    let s = null; try { s = localStorage.getItem('games-lang'); } catch {}
+    s = s || store.get('lang'); if (COMMON[s]) return s;
     const nav = navigator.languages || [navigator.language];
     return nav.some(l => /^zh-(hant|tw|hk|mo)/i.test(l)) ? 'zh-Hant' : 'en';
   }
@@ -53,7 +55,12 @@
     for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
     for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel));
   }
-  function toggleLang() { I.lang = I.lang === 'en' ? 'zh-Hant' : 'en'; store.set('lang', I.lang); applyText(); }
+  function toggleLang() { I.lang = I.lang === 'en' ? 'zh-Hant' : 'en'; try { localStorage.setItem('games-lang', I.lang); } catch {} applyText(); }
+  // Another page may have changed the language while this one sat in the back/forward cache.
+  window.addEventListener('pageshow', e => {
+    let s = null; try { s = localStorage.getItem('games-lang'); } catch {}
+    if (e.persisted && s && s !== I.lang) location.reload();
+  });
   // Three opponents' names for a new game: indices into the name pool.
   function pickNames(n = 3) {
     return D.shuffle(COMMON.en.pool.map((_, i) => i)).slice(0, n);

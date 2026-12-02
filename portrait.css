@@ -1,0 +1,10 @@
+/* Portrait only, on phones. A page opts in with <html class="portrait-only"> and a link to this file.
+   On a phone on its side (a touch screen under 500px tall) it covers the page with "turn your phone
+   upright": a page can't lock the screen's orientation itself. Tablets and desktops are left alone.
+   --portrait-bg and --portrait-fg (set on the page) change the colours. */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  html.portrait-only body::after { content: '↻\A Please turn your phone upright'; white-space: pre-wrap; position: fixed; inset: 0; z-index: 1000;
+    display: grid; place-content: center; text-align: center; padding: 2rem; font: 800 1.6rem/1.6 system-ui, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif;
+    color: var(--portrait-fg, #ffe9a8); background: var(--portrait-bg, radial-gradient(circle at 50% 35%, #1f7a4e 0%, #13573a 55%, #0a3424 100%)); }
+  html.portrait-only:lang(zh-Hant) body::after { content: '↻\A 請把手機轉直'; }
+}
