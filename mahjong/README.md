@@ -152,6 +152,16 @@ where the faces are easiest to read. A tap (moving less than 10 px) picks the ti
 build step. It's 2.1 MB (about 425 KB as GitHub Pages sends it, gzipped). To update it:
 `npm pack three && tar xzf three-*.tgz && python3 make-three.py package > three.js`.
 
+## Help (💡)
+
+💡 turns help on or off (`mahjong-<game>-hints`). It lights up the move the computer would make, and a
+tips line between the discards and your bar explains your hand: how many tiles from ready, the discard
+that leaves it ready and what it then waits for (each wait marked: wins, self-drawn only, or can't win,
+with how many are still out), why a complete hand or a claimable tile can't win (Hong Kong: fewer than
+3 faan; Riichi: no yaku, or furiten), and what a claim would cost (the concealed hand's faan or tai; in
+Riichi, riichi, or every yaku the hand could still make). `table.js` builds the line; each game's
+`game.js` gives `help.judge` (could this hand win, and why not) and `help.claimWarn`.
+
 ## Look
 
 🎨 (or "Look" on the menus) picks the table colour and the tile backs, shared by every mahjong game

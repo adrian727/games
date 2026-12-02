@@ -62,9 +62,16 @@
 #table.short #me { grid-area: me; align-self: center; }
 #table.short #me .badge { flex-direction: column; gap: 0; }
 #table.short #msg { grid-area: msg; }
+#table.short { grid-template-rows: auto minmax(0, 1fr) auto auto auto; grid-template-areas: "o3 o2 o1" "mid mid mid" "msg msg msg" "tip tip tip" "me hand btn"; }
+#table.short #tip { grid-area: tip; }
 #table.short #buttons { grid-area: btn; flex-direction: column; align-self: center; gap: 0.4rem; }
 #table.short .act { min-height: 2.6rem; font-size: 1.2rem; padding: 0.3rem 1rem; }
 #table.short #trickInfo { min-height: 1.4rem; font-size: 1.05rem; }
 /* … and the trick two rows high: you in the middle of the bottom row. Its line goes in the message. */
 #table.short #trick { grid-template-areas: ". t2 ." "t3 t0 t1"; grid-template-rows: repeat(2, calc(var(--p) * 2)); }
 #table.short #trickInfo { display: none; }
+
+/* Help (💡): the tips line, under the message and buttons. */
+.tip { flex-basis: 100%; display: flex; flex-direction: column; gap: 0.15rem; padding: 0.3rem 0.8rem; border-radius: 0.8rem;
+  background: rgba(0,0,0,.3); border: 1px solid rgba(255,224,138,.35); font-size: 1.02rem; line-height: 1.35; text-align: left; }
+#hintBtn.on { background: #ffe08a; border-color: transparent; }

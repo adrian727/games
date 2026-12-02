@@ -17,6 +17,11 @@
       drawBody: 'The wall ran out. Ready hands share 3,000 points from the others.', readyHand: 'Ready', notReady: 'Not ready',
       hanFu: '{han} han {fu} fu', hanOnly: '{han} han', points: '{p} points',
       limits: { mangan: 'Mangan', haneman: 'Haneman', baiman: 'Baiman', sanbaiman: 'Sanbaiman', yakuman: 'Yakuman', kazoe: 'Counted yakuman' },
+      whyFuriten: 'furiten (one of your waits is in your own discards, or you let one go): self-draw only',
+      whyNoYaku: 'no yaku', whyNoYakuRiichi: 'no yaku yet: declare riichi, or draw it yourself',
+      noteRiichi: 'Concealed and ready: Riichi gives you a yaku (it costs 1,000).',
+      warnNoYaku: 'If you {what}, your hand will have no possible yaku, so it can’t win.',
+      warnOpenRiichi: 'Claiming opens your hand: you can’t declare riichi after it.',
       indicators: 'Dora indicators', uraIndicators: 'Ura dora indicators', extra: 'Repeat counters and riichi sticks: +{n}',
       oneHan: '1 han', twoHan: '2 han', threeHan: '3 han', sixHan: '6 han', yakumanH: 'Yakuman', openLess: '(one less if open)', closedOnly: '(concealed only)',
       listNote: 'A win needs at least one yaku. Dora add han but aren’t a yaku. Mangan is 8,000 (12,000 for the dealer), haneman 12,000, baiman 16,000, sanbaiman 24,000, yakuman 32,000.',
@@ -26,7 +31,7 @@
 <p><b>Furiten:</b> you can’t win on a discard if one of the tiles you are waiting for is in your own discards. You can still win on a tile you draw.</p>
 <p><b>Dora:</b> the tile after each indicator in the middle is a bonus: one han for each you hold. Riichi wins also count the hidden <b>ura dora</b>.</p>
 <p><b>Points:</b> everyone starts with 25,000. The discarder pays a win; on a self-draw everyone pays. When the wall runs out, ready hands collect 3,000 from the rest. The game ends early if anyone drops below zero.</p>
-<p>The dealer (gold circle) deals again after winning, or when ready at a draw. Press 💡 for suggestions. The game is saved as you play.</p>`,
+<p>The dealer (gold circle) deals again after winning, or when ready at a draw. Press 💡 for help: it lights up a good move and explains your hand: how far it is from ready, which tiles would win, and why a tile can’t. The game is saved as you play.</p>`,
       yaku: {
         riichi: 'Riichi', doubleRiichi: 'Double riichi (on your first turn)', ippatsu: 'Ippatsu (win within a turn of riichi)', tsumo: 'Concealed self-draw',
         pinfu: 'Pinfu (all chi, two-sided wait, no points in the pair)', tanyao: 'All simples (no 1s, 9s or honours)', iipeikou: 'Two identical chi',
@@ -53,6 +58,13 @@
       drawBody: '牌摸完了。聽牌的玩家從未聽牌的玩家得到共 3,000 點。', readyHand: '聽牌', notReady: '未聽牌',
       hanFu: '{han} 番 {fu} 符', hanOnly: '{han} 番', points: '{p} 點',
       limits: { mangan: '滿貫', haneman: '跳滿', baiman: '倍滿', sanbaiman: '三倍滿', yakuman: '役滿', kazoe: '累計役滿' },
+      whyFuriten: '振聽（你聽的牌在自己的捨牌中，或者剛放過可和的牌）：只可自摸',
+      whyNoYaku: '沒有役', whyNoYakuRiichi: '未有役：要先立直，或者自摸',
+      noteRiichi: '門前清聽牌：立直就有役（要付 1,000 點）。',
+      warnNoYaku: '如果{what}，你的牌就不可能有役，不能和牌。',
+      warnOpenRiichi: '吃碰之後就不是門前清，不能再立直。',
+      tipWin: '現在可以和：{v}。', tipComplete: '你的牌已經齊了，但不能和：{why}。', tipReadyNone: '聽牌了，但這些都不能和：{why}。',
+      tipClaimWin: '這張可以和：{v}。', tipBlocked: '這張令你的牌齊了，但不能和：{why}。', legendOk: '可和', legendBad: '不能和',
       indicators: '寶牌指示牌', uraIndicators: '裏寶牌指示牌', extra: '本場及供託：+{n}',
       oneHan: '1 番', twoHan: '2 番', threeHan: '3 番', sixHan: '6 番', yakumanH: '役滿', openLess: '（副露減 1 番）', closedOnly: '（只限門前清）',
       listNote: '和牌最少要有一個役。寶牌可以加番，但不算役。滿貫 8,000 點（莊家 12,000），跳滿 12,000，倍滿 16,000，三倍滿 24,000，役滿 32,000。',
@@ -62,7 +74,7 @@
 <p><b>振聽：</b>如果你聽的牌之中有一張在你自己打出的牌裏，就不能榮和別人的牌，但仍然可以自摸。</p>
 <p><b>寶牌：</b>中間指示牌的下一張是寶牌，手上每張加 1 番。立直和牌時還會翻開<b>裏寶牌</b>。</p>
 <p><b>計分：</b>每人起始 25,000 點。榮和由放銃者付；自摸三家都付。流局時聽牌的玩家從未聽牌的玩家得到共 3,000 點。有人點數低於零時遊戲提早結束。</p>
-<p>莊家（金色圓圈）和牌或流局時聽牌都會連莊。按 💡 可以看提示。遊戲會自動儲存。</p>`,
+<p>莊家（金色圓圈）和牌或流局時聽牌都會連莊。按 💡 開啟提示：會亮起好的出法，並說明你的牌差多少張聽牌、哪些牌可以胡、為甚麼某張牌不能胡。遊戲會自動儲存。</p>`,
       yaku: {
         riichi: '立直', doubleRiichi: '雙立直', ippatsu: '一發', tsumo: '門前清自摸和',
         pinfu: '平和', tanyao: '斷么九', iipeikou: '一盃口',
@@ -120,6 +132,41 @@
   const badgeExtra = (G, s) => (G.riichi && G.riichi[s] >= 0 ? `<span class="rtag">${t('inRiichi')}</span>` : '');
   const pondClass = (G, s, i) => (G.riichi && G.riichi[s] === i ? 'rd' : '');
 
-  MahjongTable.start({ L, key: 'riichi', strings: STRINGS, handMax: 14, scoreTable, scoreDetail, drawBody, info, badgeExtra, pondClass,
+  // Help (💡): a win needs a yaku and, on someone's discard, no furiten; claiming can leave a hand with no
+  // yaku it could still make.
+  const label = sc => (sc.yakuman ? t('limits').yakuman : sc.limit ? `${t('hanOnly', { han: sc.han })} · ${t('limits')[sc.limit]}` : t('hanFu', { han: sc.han, fu: sc.fu }));
+  const help = {
+    sets: 4, special: melds => ({ sevenPairs: !melds.length, orphans: !melds.length }), label,
+    judge(G, s, tiles, win, selfDraw, gone = []) {
+      const melds = G.melds[s], riichi = G.riichi[s] >= 0, menzen = !melds.some(L.isExposed);
+      if (!selfDraw) {
+        const rest = tiles.slice(); L.removeN(rest, win, 1);
+        const skipped = G.skipped[s] && (riichi || G.phase !== 'act');
+        if (skipped || L.waitsFor(rest, melds).some(k => gone.includes(k))) return { ok: false, why: t('whyFuriten') };
+      }
+      const sc = L.scoreHand({ tiles, melds }, { seatWind: L.seatWind(G, s), roundWind: G.round, riichi, double: G.double[s],
+        dora: L.doraList(G), ura: [], win, selfDraw });
+      if (sc) return { ok: true, label: label(sc), short: sc.yakuman ? t('limits').yakuman : t('hanOnly', { han: sc.han }) };
+      return { ok: false, why: t(menzen && !riichi ? 'whyNoYakuRiichi' : 'whyNoYaku') };
+    },
+    actNote: (G, o) => (o.riichi && o.riichi.length ? t('noteRiichi') : ''),
+    claimWarn(G, o, tile) {
+      const P = L.playerView(G, 0), c = L.countsOf(G.hands[0]), calls = [];
+      if (o.pung) calls.push(['pung', { type: 'pung', tile }, [tile, tile]]);
+      if (o.kong) calls.push(['kong', { type: 'kong', tile }, [tile, tile, tile]]);
+      for (const st of o.chows) calls.push(['chow', { type: 'chow', tile: st }, [st, st + 1, st + 2].filter(k => k !== tile)]);
+      if (!calls.length) return '';
+      const dead = calls.filter(([, meld, used]) => {
+        for (const k of used) c[k]--;
+        const v = L.bestAfterDiscard(c, { ...P, melds: P.melds.concat(meld), menzen: false });
+        for (const k of used) c[k]++;
+        return v === Infinity;
+      });
+      if (dead.length) return t('warnNoYaku', { what: [...new Set(dead.map(d => t(d[0])))].join(' / ') });
+      return P.menzen ? t('warnOpenRiichi') : '';
+    },
+  };
+
+  MahjongTable.start({ L, key: 'riichi', help, strings: STRINGS, handMax: 14, scoreTable, scoreDetail, drawBody, info, badgeExtra, pondClass,
     fmt: num, fmtDelta });
 })();

@@ -58,6 +58,11 @@ seen); **normal** ones (`cpuMove`) try each play and a few discards on 24
 guesses at the hidden tiles, play each out with the easy player, and keep
 what wins most (as a pair against two easy players they win about 4 deals in 5).
 
+💡 turns help on or off (`dominoes-tiengow-help`): it lights up the move a normal computer player would
+make, and a tips line says which of your tiles can beat the play (or that you must discard, and why a
+lone tile can't win the last trick), when a play of yours can't be beaten by any tile you haven't seen,
+when it's the last trick, and what you'd pay with the tiles you've won so far.
+
 The game and the running scores are saved as you play (`dominoes-tiengow-save`);
 ↻ starts again from 0 and asks how good the computer players should be.
 

@@ -34,7 +34,18 @@ U.i18n({
 <li><b>triples and fours</b>: Heaven, Heaven + 9 (civil triple), Heaven + 9, 9 (military triple), Heaven, Heaven + 9, 9 (four), and the same with Earth/8, Man/7, Goose/5.</li></ul>
 <p><b>Play.</b> The banker leads. Going round to the right, each player plays the same number of tiles: <b>a higher set of the same kind</b> to beat it, or <b>discards</b> that many face down. You never have to beat. The highest wins the trick, counts its tiles, and leads next.</p>
 <p><b>The last trick wins the deal (結).</b> A player who has won no tiles can’t win a last trick of one tile. The others pay the winner 4 less the tiles they won (5 if they won none); a player with 5 or 6 tiles gets 1 or 2 back. Winning 7 tiles: 10 from each; all 8: 20 from each. Anything paid to or by the banker is doubled; winning the last trick by leading the Supreme pair doubles again. The winner is the next banker.</p>
-<p>Tap tiles to choose them, then press <b>Play</b> or <b>Discard</b>. 💡 suggests a move. The game is saved as you play.</p>`,
+<p>Tap tiles to choose them, then press <b>Play</b> or <b>Discard</b>. 💡 turns help on or off: it lights up a good move and explains what you can play and what’s at stake. The game is saved as you play.</p>`,
+    help: 'Help',
+    tipLead: 'You lead: any tile or set. The last trick wins the whole deal, so keep something strong for the end.',
+    tipSafe: 'Nobody can beat your {what} now.',
+    tipCanBeat: 'You can beat it with: {list}.',
+    tipCantBeat: 'Nothing in your hand beats it: discard {n} face down (your weakest).',
+    tipZun: 'Nothing beats the Supreme pair: discard 2.',
+    tipBlockedNote: 'You haven’t won any tiles, so one tile alone can’t win the last trick.',
+    tipLast: 'This is the last trick: whoever wins it wins the deal.',
+    tipWon0: 'You’ve won no tiles yet: if someone else wins the deal you pay 5.',
+    tipWonN: 'You’ve won {n} tiles: if someone else wins the deal you pay {pay}.',
+    tipWonBack: 'You’ve won {n} tiles: even if someone else wins the deal, you get {pay} back.',
   },
   'zh-Hant': {
     title: '天九', hint: '提示', play: '出牌', discard: '墊牌', banker: '莊家', bk: '莊',
@@ -61,7 +72,18 @@ U.i18n({
 <li><b>三張和四張</b>：天天九（三文）、天九九（三武）、天天九九（四文武），地八、人七、和五同樣。</li></ul>
 <p><b>玩法：</b>莊家先出。逆時針輪流，每人出同樣張數：<b>同一類更大的組合</b>就打得過，否則<b>墊牌</b>（蓋着出）。打得過也可以不打。最大的贏這手，得這手的張數（支），然後先出。</p>
 <p><b>最後一手贏全局（結）。</b>未得過牌的人不可以單張結。其他人各付「4 減自己得的支數」給贏家（一支都沒有付 5）；得 5 或 6 支的反收 1 或 2。贏家得七支：每人付 10；八支：每人付 20。莊家付或收都雙倍；用至尊結（包尊結）再雙倍。贏家做下一局莊家。</p>
-<p>點牌選牌，然後按<b>出牌</b>或<b>墊牌</b>。💡 會建議怎樣出。遊戲會自動儲存。</p>`,
+<p>點牌選牌，然後按<b>出牌</b>或<b>墊牌</b>。💡 開關提示：提示會亮起一個好的出法，並說明你可以出甚麼、輸贏多少。遊戲會自動儲存。</p>`,
+    help: '提示',
+    tipLead: '輪到你先出：一張或一組都可以。最後一手贏全局，留一些大牌到最後。',
+    tipSafe: '現在沒有人打得過你的{what}。',
+    tipCanBeat: '可以用這些打：{list}。',
+    tipCantBeat: '手上沒有牌打得過：墊 {n} 張（墊最細的）。',
+    tipZun: '至尊無牌可打：墊 2 張。',
+    tipBlockedNote: '你還沒有得過牌，單張不能結。',
+    tipLast: '這是最後一手：贏這手就贏全局。',
+    tipWon0: '你還沒有得過牌：如果別人結，你要付 5。',
+    tipWonN: '你得了 {n} 支：如果別人結，你要付 {pay}。',
+    tipWonBack: '你得了 {n} 支：即使別人結，你也可以收回 {pay}。',
   },
 });
 
@@ -80,6 +102,7 @@ let waiting = null;       // resolves your move when it's your turn
 let token = 0;            // bumps to stop a running game loop
 let showLast = false;     // show the finished trick
 let hintMove = null;
+let help = store.get('tiengow-help') === '1'; // 💡: suggest a move and explain (the tips line)
 let trickText = '';     // what the trick line says (short screens show it as the message)
 const SAVE = 'tiengow-save';
 const save = () => store.setJson(SAVE, G);
@@ -116,7 +139,7 @@ function fit() {
   // Short screens (phones on their side): your badge and the buttons either side of your tiles, the message
   // on its own line above them.
   tb.classList.add('short');
-  const sideW = $('#me').offsetWidth + $('#buttons').offsetWidth + 1.2 * rem, msgH = Math.max(1.5 * rem, $('#msg').offsetHeight);
+  const sideW = $('#me').offsetWidth + $('#buttons').offsetWidth + 1.2 * rem, msgH = Math.max(1.5 * rem, $('#msg').offsetHeight) + $('#tip').offsetHeight;
   oppH = Math.max(3.4 * rem, $('#opp2').offsetHeight);
   const btnH = $('#buttons').offsetHeight;
   room = H - oppH - msgH - 1.6 * rem;
@@ -190,6 +213,37 @@ function renderControls() {
   else if (tr.play.type === 'zun') msg = t('yourTurnZun');
   else msg = t('yourTurn', { type: t('types')[tr.play.type], n: tr.n });
   $('#msg').textContent = msg;
+  showHelp();
+}
+
+// ---------- help (💡): the tips line ----------
+const names = tiles => tiles.map(x => t('tiles')[D.kind(x)]).join(' + ');
+function tipHTML() {
+  if (!G || G.phase !== 'play' || showLast) return '';
+  const out = [], tr = G.trick, hand = G.hands[0];
+  if (waiting) {
+    if (!tr) {
+      out.push(t('tipLead'));
+      const u = T.unseen(G, 0), safe = T.options(hand).filter(o => o.play.type !== 'zun' && !T.beatable(o.play, u));
+      if (safe.length) out.push(t('tipSafe', { what: names(safe.sort((a, b) => b.tiles.length - a.tiles.length)[0].tiles) }));
+    } else if (tr.play.type === 'zun') out.push(t('tipZun'));
+    else {
+      if (hand.length === tr.n) out.push(t('tipLast'));
+      const beat = T.options(hand, tr.n).filter(o => !T.check(G, 0, { tiles: o.tiles, up: true }));
+      if (beat.length) out.push(t('tipCanBeat', { list: beat.slice(0, 3).map(o => names(o.tiles)).join(' / ') }));
+      else if (T.options(hand, tr.n).some(o => T.check(G, 0, { tiles: o.tiles, up: true }) === 'blocked')) out.push(t('tipBlockedNote'));
+      else out.push(t('tipCantBeat', { n: tr.n }));
+    }
+  }
+  const n = G.won[0];
+  out.push(n === 0 ? t('tipWon0') : n >= 5 ? t('tipWonBack', { n, pay: n - 4 }) : t('tipWonN', { n, pay: 4 - n }));
+  return out.map(x => `<span class="tipLine">${x}</span>`).join('');
+}
+function showHelp() {
+  $('#hintBtn') && $('#hintBtn').classList.toggle('on', help);
+  const el = $('#tip'); if (!el) return;
+  el.classList.toggle('hidden', !help);
+  el.innerHTML = help ? tipHTML().replace('<span class="tipLine">', '<span class="tipLine">💡 ') : '';
 }
 
 // ---------- the game loop ----------
@@ -200,6 +254,7 @@ async function loop() {
     let move;
     if (G.turn === 0) {
       SFX.turn();
+      if (help) hintMove = T.cpuMove(G, 0, 'normal');
       move = await new Promise(res => { waiting = res; render(); });
       waiting = null;
     } else {
@@ -260,7 +315,7 @@ $('#hand').addEventListener('click', e => {
   U.audio();
   const k = +el.dataset.t;
   if (selected.has(k)) selected.delete(k); else selected.add(k);
-  hintMove = null;
+  if (!help) hintMove = null;
   SFX.tap(); render();
 });
 document.addEventListener('click', e => {
@@ -269,10 +324,10 @@ document.addEventListener('click', e => {
   const act = b.dataset.act, tiles = [...selected];
   if (act === 'play' && waiting && !T.check(G, 0, { tiles, up: true })) waiting({ tiles, up: true });
   else if (act === 'discard' && waiting && G.trick && !T.check(G, 0, { tiles, up: false })) waiting({ tiles, up: false });
-  else if (act === 'hint' && waiting) {
-    hintMove = T.cpuMove(G, 0, 'normal');
-    selected = new Set(hintMove.tiles);
-    render();
+  else if (act === 'hint') {
+    help = !help; store.set('tiengow-help', help ? '1' : '0');
+    hintMove = help && waiting ? T.cpuMove(G, 0, 'normal') : null;
+    showHelp(); render();
   }
   else if (act === 'rules') U.showModal(t('rules'), rulesHTML(), [[t('ok'), null, true]], { left: true, dismiss: true, wide: true });
   else if (act === 'new') U.showModal(t('newQ'), `<p>${t('newBody')}</p>`, [[t('cancel'), null], [t('easy'), () => newGame('easy')], [t('normal'), () => newGame('normal'), true]]);

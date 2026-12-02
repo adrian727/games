@@ -25,7 +25,14 @@ U.i18n({
 <p><b>Hands</b>, low to high: high card, pair, two pairs, three of a kind, straight, flush, full house, four of a kind, straight flush. A is high (A-2-3-4-5 is the lowest straight). The front only counts high card, pair or three of a kind. Suits never count: equal hands tie.</p>
 <p><b>Scoring:</b> you are compared with each player, row by row. Winning a row wins <b>1</b>, or more for a strong row: three of a kind in the front <b>3</b>, a full house in the middle <b>2</b>, four of a kind <b>4</b> at the back or <b>8</b> in the middle, a straight flush <b>5</b> at the back or <b>10</b> in the middle.</p>
 <p><b>Special hands</b> win without comparing: three straights, three flushes or six pairs <b>3</b> from each player, a dragon (one of every rank, A to K) <b>13</b>.</p>
-<p>Tap cards, then tap a row to put them there. Tap a card in a row to take it back. “Arrange for me” sets the hand the way the computer would.</p>`,
+<p>Tap cards, then tap a row to put them there. Tap a card in a row to take it back. “Arrange for me” sets the hand the way the computer would. 💡 turns help on or off: tips on the order of your rows and their bonus points.</p>`,
+    help: 'Help',
+    tipStart: 'Strongest five cards at the back, the next five in the middle, the weakest three in the front.',
+    tipFrontMiddle: 'Your front is stronger than your middle: swap them, or the hand is fouled and loses everything.',
+    tipMiddleBack: 'Your middle is stronger than your back: swap them, or the hand is fouled and loses everything.',
+    tipOk: 'Your rows are in the right order.', tipBonus: 'Bonus if it wins: {list}.',
+    tipFrontNote: 'The front counts only high card, pair or three of a kind (no straights or flushes).',
+    tipSpecial: 'You have a special hand ({name}): it wins {n} from each player without comparing. Press Done to be offered it.',
   },
   'zh-Hant': {
     title: '十三張', rowNames: ['頭墩', '中墩', '尾墩'],
@@ -46,7 +53,14 @@ U.i18n({
 <p><b>牌型</b>由細至大：散牌、一對、兩對、三條、蛇（順子）、花（同花）、俘虜（葫蘆）、四條、同花順。A 最大（A-2-3-4-5 是最細的蛇）。頭墩只計散牌、一對或三條。不計花色：一樣大就打和。</p>
 <p><b>計分：</b>你跟每一家逐墩比較。每贏一墩得 <b>1</b> 注，大牌得多些：頭墩三條 <b>3</b>、中墩俘虜 <b>2</b>、四條尾墩 <b>4</b> 中墩 <b>8</b>、同花順尾墩 <b>5</b> 中墩 <b>10</b>。</p>
 <p><b>報到：</b>不用比牌直接贏：三順、三花或六對半向每家贏 <b>3</b> 注，一條龍（A 至 K 各一張）<b>13</b> 注。</p>
-<p>點選牌，再點一墩把牌放進去。點墩裏的牌可以拿回來。「幫我排」會像電腦一樣替你排好。</p>`,
+<p>點選牌，再點一墩把牌放進去。點墩裏的牌可以拿回來。「幫我排」會像電腦一樣替你排好。💡 開關提示：提示三墩的次序和額外分數。</p>`,
+    help: '提示',
+    tipStart: '最強的五張放尾墩，其次五張放中墩，最弱三張放頭墩。',
+    tipFrontMiddle: '你的頭墩比中墩強：要對調，否則倒水，全輸。',
+    tipMiddleBack: '你的中墩比尾墩強：要對調，否則倒水，全輸。',
+    tipOk: '三墩次序正確。', tipBonus: '贏的話有額外分數：{list}。',
+    tipFrontNote: '頭墩只計散牌、一對或三條（不計順子和同花）。',
+    tipSpecial: '你有報到牌（{name}）：不用比牌，每家贏 {n} 注。按「完成」時可以選擇報到。',
   },
 });
 
@@ -58,6 +72,7 @@ let selected = new Set();
 let flash = '';           // a message that shows until the next tap
 const SAVE = 'thirteen-save';
 const save = () => store.setJson(SAVE, G);
+let help = store.get('thirteen-help') === '1'; // 💡: the tips line
 const nameOf = s => U.nameOf(G.names, s);
 const signed = n => (n > 0 ? '+' + n : String(n));
 const sign = n => (n > 0 ? 'pos' : n < 0 ? 'neg' : '');
@@ -115,6 +130,31 @@ function shrinkToFit() {
   }
 }
 
+// ---------- help (💡): the tips line ----------
+function tipHTML() {
+  if (!G || G.phase === 'reveal') return '';
+  const out = [], keys = G.mine.map((r, i) => (r.length === SIZES[i] ? T.evalRow(r) : null));
+  const sp = T.special(G.hands[0]);
+  if (sp) out.push(t('tipSpecial', { name: t('specials')[sp.type], n: T.SPECIAL[sp.type] }));
+  if (!placed().length) { out.push(t('tipStart')); out.push(t('tipFrontNote')); }
+  else {
+    if (keys[0] != null && keys[1] != null && !(keys[0] < keys[1])) out.push(`<span class="neg">${t('tipFrontMiddle')}</span>`);
+    if (keys[1] != null && keys[2] != null && !(keys[1] <= keys[2])) out.push(`<span class="neg">${t('tipMiddleBack')}</span>`);
+    if (keys.every(k => k != null) && !T.fouled(mineSet())) {
+      out.push(t('tipOk'));
+      const bonus = keys.map((k, r) => [r, T.royalty(r, k)]).filter(([, v]) => v > 1);
+      if (bonus.length) out.push(t('tipBonus', { list: bonus.map(([r, v]) => `${t('rowNames')[r]} ${catName(keys[r])} +${v}`).join(' · ') }));
+    }
+  }
+  return out.map(x => `<span class="tipLine">${x}</span>`).join('');
+}
+function showHelp() {
+  $('#hintBtn').classList.toggle('on', help);
+  const el = $('#tip');
+  el.classList.toggle('hidden', !help);
+  el.innerHTML = help ? tipHTML().replace('<span class="tipLine">', '<span class="tipLine">💡 ') : '';
+}
+
 // ---------- drawing ----------
 function render() {
   if (!G) return;
@@ -144,6 +184,7 @@ function render() {
   $('#buttons').innerHTML = `<button class="act blue" data-act="auto">${t('auto')}</button>` +
     (placed().length ? `<button class="act" data-act="clear">${t('clear')}</button>` : '') +
     `<button class="act go" data-act="done"${full ? '' : ' disabled'}>${t('done')}</button>`;
+  showHelp();
   fit(); // again, now the bar's real height is known
   shrinkToFit();
 }
@@ -239,6 +280,7 @@ document.addEventListener('click', e => {
     else reveal();
   }
   else if (act === 'next') deal(false);
+  else if (act === 'help') { help = !help; store.set('thirteen-help', help ? '1' : '0'); render(); }
   else if (act === 'rules') U.info(t('rules'), t('rulesBody'));
   else if (act === 'new') U.showModal(t('newQ'), `<p>${t('newBody')}</p>`, [[t('cancel'), null], [t('easy'), () => newGame('easy')], [t('normal'), () => newGame('normal'), true]]);
 });

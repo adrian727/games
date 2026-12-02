@@ -28,6 +28,13 @@
       robLine: 'Robbed {name}’s kong', drawTitle: 'Draw', next: 'Next hand',
       gameOver: 'Game over', place: 'You came {p}.', places: ['first', 'second', 'third', 'fourth'], playAgain: 'Play again',
       newGameQ: 'Start a new game?', newGameBody: 'The game in progress will be lost.', startNew: 'Start over',
+      // Help (💡): the tips line.
+      tipWin: 'You can win now: {v}.', tipComplete: 'Your hand is complete, but it can’t win: {why}.',
+      tipDiscard: 'Discard {tile} to be ready:', tipReady: 'Ready! Waiting for:', tipReadyNone: 'Ready, but none of these can win: {why}.',
+      tipNeed1: 'One tile from ready.', tipNeedN: '{n} tiles from ready.', tipClaimWin: 'You can win on this tile: {v}.',
+      tipBlocked: 'This tile completes your hand, but it can’t win: {why}.', tipLocked: 'Your hand is fixed after riichi. Waiting for:',
+      tipSwap: 'Right after a claim you may not throw out {tiles}.', tipLeft: '{n} left', tipNone: 'none left',
+      legendOk: 'wins', legendSelf: 'self-drawn only', legendBad: 'can’t win',
     },
     'zh-Hant': {
       continue: '繼續遊戲', level: '電腦玩家：', easy: '容易', normal: '普通', howTo: '玩法',
@@ -40,6 +47,12 @@
       robLine: '搶 {name} 的槓', drawTitle: '流局', next: '下一局',
       gameOver: '遊戲結束', place: '你排第{p}。', places: ['一', '二', '三', '四'], playAgain: '再玩一次',
       newGameQ: '開新遊戲？', newGameBody: '目前的遊戲會被放棄。', startNew: '重新開始',
+      tipWin: '現在可以胡：{v}。', tipComplete: '你的牌已經齊了，但不能胡：{why}。',
+      tipDiscard: '打出 {tile} 就聽牌：', tipReady: '聽牌！等：', tipReadyNone: '聽牌了，但這些都不能胡：{why}。',
+      tipNeed1: '差一張就聽牌。', tipNeedN: '差 {n} 張才聽牌。', tipClaimWin: '這張可以胡：{v}。',
+      tipBlocked: '這張令你的牌齊了，但不能胡：{why}。', tipLocked: '立直後不能換牌。等：',
+      tipSwap: '吃碰後這一輪不可以打出 {tiles}。', tipLeft: '餘 {n}', tipNone: '已無',
+      legendOk: '可胡', legendSelf: '只可自摸', legendBad: '不能胡',
     },
   };
 
@@ -91,7 +104,8 @@
       const one = Math.min(W / (HN + 0.9), (H * 0.25) / (R + 0.3)), two = Math.min(W / (H2 + 0.1), (H * 0.34) / (2 * R + 0.3));
       const rows = two > one * 1.45 ? 2 : 1;
       const tt = Math.min(rows === 1 ? one : two, 6.5 * rem);
-      const rest = H - (rows * R + 0.3) * tt - barH - 4 * gap;
+      const tipH = hints ? 3.6 * rem + gap : 0;
+      const rest = H - (rows * R + 0.3) * tt - barH - tipH - 4 * gap;
       let best = { p: 0 };
       for (const wide of [true, false]) {
         for (const pc of [5, 6, 8, 10, 12, 15]) {
@@ -152,6 +166,7 @@
       $('#gameTitle').textContent = t('roundOnly', { w: t('winds')[Math.min(G.round, G.rounds - 1)] });
       renderHand();
       renderActions();
+      renderTip();
     }
     // Your hand, sorted, with the tile you just drew set apart on the right.
     function shownHand() {
@@ -227,6 +242,98 @@
       setTimeout(() => c.remove(), 1150);
     }
 
+
+    // ---------- help: the tips line (💡 on) ----------
+    // cfg.help: { sets (4, or 5 in Taiwan), special(melds) -> { sevenPairs, orphans } shapes that count,
+    //   judge(G, s, tiles14, win, selfDraw, gone) -> { ok, label, why } whether that hand could win and why
+    //   not (gone: your discards, for furiten; short: the value in a word, shown on each waiting tile),
+    //   claimWarn?(G, opts, tile) -> text, actNote?(G, opts) -> text, handNote?(G) -> text about the hand as it stands }.
+    const help = cfg.help;
+    const waitsFor = (tiles, melds) => L.waitsOf(L.countsOf(tiles), help.sets - melds.length, help.special(melds));
+    function readyIn(tiles, melds) {
+      const c = L.countsOf(tiles), sp = help.special(melds);
+      let n = L.needStd(c, help.sets - melds.length);
+      if (sp.sevenPairs) n = Math.min(n, L.needPairs(c));
+      if (sp.orphans) n = Math.min(n, L.needOrphans(c));
+      return n - 1; // tiles still to draw before the hand is ready
+    }
+    // The waits of a 13-tile hand, each judged on a discard and on a self-draw: [{ k, mark, why, left }].
+    function judgeWaits(tiles, gone) {
+      const unseen = L.playerView(G, 0).unseen;
+      return waitsFor(tiles, G.melds[0]).map(k => {
+        const ron = help.judge(G, 0, tiles.concat(k), k, false, gone), self = help.judge(G, 0, tiles.concat(k), k, true, gone);
+        const v = ron.ok ? ron : self.ok ? self : null;
+        return { k, mark: ron.ok ? 'ok' : self.ok ? 'self' : 'bad', why: ron.ok ? '' : (self.ok ? ron : self).why, left: unseen[k], value: v && v.short };
+      });
+    }
+    const waitsH = ws => '<span class="waits">' + ws.map(w =>
+      `<span class="wt ${w.mark}">${tileH(w.k)}<small>${w.value ? w.value + ' · ' : ''}${w.left ? t('tipLeft', { n: w.left }) : t('tipNone')}</small></span>`).join('') + '</span>';
+    function readyLine(head, ws) {
+      if (ws.every(w => w.mark === 'bad')) return t('tipReadyNone', { why: ws[0].why });
+      const marks = [...new Set(ws.map(w => w.mark))];
+      const legend = marks.length > 1 || marks[0] !== 'ok'
+        ? ` <span class="legend">${marks.map(m => `<i class="${m}"></i>${t(m === 'ok' ? 'legendOk' : m === 'self' ? 'legendSelf' : 'legendBad')}`).join(' ')}</span>` : '';
+      const bad = ws.find(w => w.mark !== 'ok');
+      return `${head} ${waitsH(ws)}${legend}` + (bad ? ` <span class="why">(${bad.why})</span>` : '');
+    }
+    function tipHTML() {
+      if (!G || !G.hands || G.phase === 'end' || G.phase === 'deal') return '';
+      const hand = G.hands[0], melds = G.melds[0], out = [];
+      const p = pending;
+      if (p && p.kind === 'act') {
+        const o = p.opts;
+        if (o.win) out.push(t('tipWin', { v: o.win.label || help.label(o.win) }));
+        else if (!G.afterClaim && waitsFor(hand.filter((_, i) => i !== hand.lastIndexOf(G.drawn)), melds).includes(G.drawn)) {
+          const j = help.judge(G, 0, hand, G.drawn, true, G.gone ? G.gone[0] : []);
+          if (!j.ok) out.push(t('tipComplete', { why: j.why }));
+        }
+        if (!o.win && o.locked) {
+          const rest = hand.slice(); L.removeN(rest, G.drawn, 1);
+          out.push(readyLine(t('tipLocked'), judgeWaits(rest, G.gone ? G.gone[0] : [])));
+        } else if (!o.win) {
+          // The discards that leave the hand ready, best first (more winning tiles still out there).
+          const cands = [];
+          for (const k of new Set(hand)) {
+            if (o.discardable && !o.discardable.includes(k)) continue;
+            const rest = hand.slice(); L.removeN(rest, k, 1);
+            const ws = waitsFor(rest, melds).length ? judgeWaits(rest, (G.gone ? G.gone[0] : []).concat(k)) : [];
+            if (!ws.length) continue;
+            const score = ws.reduce((a, w) => a + (w.mark === 'ok' ? w.left : w.mark === 'self' ? w.left / 3 : 0), 0);
+            cands.push({ k, ws, score });
+          }
+          cands.sort((a, b) => b.score - a.score);
+          if (cands.length) out.push(readyLine(t('tipDiscard', { tile: tileH(cands[0].k) }), cands[0].ws));
+          else {
+            let best = 99;
+            for (const k of new Set(hand)) { const rest = hand.slice(); L.removeN(rest, k, 1); best = Math.min(best, readyIn(rest, melds)); }
+            out.push(best <= 1 ? t('tipNeed1') : t('tipNeedN', { n: best }));
+          }
+          if (o.discardable) out.push(t('tipSwap', { tiles: [...new Set(hand)].filter(k => !o.discardable.includes(k)).map(k => tileH(k)).join('') }));
+        }
+        if (help.actNote) { const n = help.actNote(G, o); if (n) out.push(n); }
+        if (!o.win && help.handNote) { const n = help.handNote(G); if (n) out.push(n); }
+      } else if (p && p.kind === 'claim') {
+        const o = p.opts;
+        if (o.win) out.push(t('tipClaimWin', { v: o.win.label || help.label(o.win) }));
+        else if (waitsFor(hand, melds).includes(p.tile)) {
+          const j = help.judge(G, 0, hand.concat(p.tile), p.tile, false, G.gone ? G.gone[0] : []);
+          out.push(t('tipBlocked', { why: j.why }));
+        }
+        if (!o.win && help.claimWarn) { const w = help.claimWarn(G, o, p.tile); if (w) out.push(w); }
+      } else if (hand.length + 3 * melds.length === help.sets * 3 + 1) {
+        const ws = waitsFor(hand, melds).length ? judgeWaits(hand, G.gone ? G.gone[0] : []) : [];
+        if (ws.length) out.push(readyLine(t('tipReady'), ws));
+        else { const n = readyIn(hand, melds); out.push(n <= 1 ? t('tipNeed1') : t('tipNeedN', { n })); }
+        if (help.handNote) { const n = help.handNote(G); if (n) out.push(n); }
+      }
+      return out.map(x => `<span class="tipLine">${x}</span>`).join('');
+    }
+    function renderTip() {
+      const el = $('#tip'); if (!el) return;
+      $('#table').classList.toggle('tips', hints);
+      el.innerHTML = hints ? tipHTML().replace('<span class="tipLine">', '<span class="tipLine">💡 ') : '';
+    }
+
     // ---------- asking you ----------
     function ask(kind, data) {
       return new Promise((resolve, reject) => {
@@ -276,7 +383,7 @@
       const i = +b.dataset.i, k = +b.dataset.k;
       if (!canDiscard(k, i, shownHand().tiles)) { SFX.bad(); return; }
       if (i === selected) { pending.resolve({ type: riichiMode ? 'riichi' : 'discard', tile: k }); return; }
-      selected = i; SFX.clack(); renderHand(); renderActions();
+      selected = i; SFX.clack(); renderHand(); renderActions(); renderTip();
     });
     $('#actions').addEventListener('click', e => {
       const b = e.target.closest('[data-do]'); if (!b || !pending) return;
@@ -422,7 +529,8 @@
     $('#hintBtn').onclick = () => {
       hints = !hints; store.set(K + '-hints', hints ? '1' : '0');
       $('#hintBtn').classList.toggle('on', hints);
-      if (G && G.hands) render();
+      fitTable();
+      if (G && G.hands) render(); else renderTip();
     };
     window.addEventListener('keydown', e => {
       if (e.key !== 'Escape' || modalOpen()) return;

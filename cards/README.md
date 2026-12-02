@@ -58,7 +58,9 @@ player, a dragon (一條龍, A to K) 13; between two special hands the bigger
 wins and equal ones cancel. No 打槍 / 全壘打 sweep bonus (that section has
 none). Computer players (`cpuSet`) try every legal setting (about 70,000) and
 keep the one with the best estimated result per row (`rowValue`). **Easy**
-ones take the strongest back, then the strongest middle.
+ones take the strongest back, then the strongest middle. 💡 turns help on or off
+(`cards-thirteen-help`): tips on which cards go where, early warnings when two finished rows are in the
+wrong order (a fouled hand), the bonus points your rows would win, and any special hand you hold.
 
 **Bridge.** Contract bridge, you (South) and a computer partner (North)
 against West and East. Bidding with a bidding box (level, then suit, then

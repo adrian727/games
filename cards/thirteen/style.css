@@ -55,3 +55,8 @@
 .prow .pc + .pc { margin-left: calc(var(--rw) * -.2); }
 .prow .what { font-size: 1rem; line-height: 1.15; min-width: 0; flex: 1; }
 .prow .mark { font-weight: 900; font-size: 1.2rem; min-width: 2.2rem; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Help (💡): the tips line under the message and buttons; the 💡 button lit while help is on. */
+.tip { flex-basis: 100%; display: flex; flex-direction: column; gap: 0.15rem; padding: 0.3rem 0.8rem; border-radius: 0.8rem;
+  background: rgba(0,0,0,.3); border: 1px solid rgba(255,224,138,.35); font-size: 1.02rem; line-height: 1.35; text-align: left; }
+#hintBtn.on { background: #ffe08a; border-color: transparent; }

@@ -648,7 +648,7 @@ function cpuIO(G, rand = Math.random, levels) {
 }
 
 const api = { ...T, START, STICK, HONBA, doraOf, basicPoints, winPoints, scoreHand, seatWind, tilesLeft, doraList, uraList,
-  indicators, waitsFor, furiten, playerView, bestPlan, chooseDiscard, cpuClaim, cpuAct, newGame, deal, actOptions,
+  indicators, waitsFor, furiten, playerView, bestPlan, bestAfterDiscard, chooseDiscard, cpuClaim, cpuAct, newGame, deal, actOptions,
   claimOptions, swapBan, hasOption, playPhase, settle, nextHand, cpuIO };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.Riichi = api;
