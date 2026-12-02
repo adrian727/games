@@ -10,7 +10,7 @@
       tilesLeft: '{n} tiles', pairsNow: '{n} pairs to take', noPairs: 'No pairs',
       names: { cross: 'Cross', pyramid: 'Pyramid', towers: 'Twin Towers', butterfly: 'Butterfly', mountain: 'Mountain' },
       sizeDesc: '{n} tiles', easy: 'easier', hard: 'harder',
-      light: 'Light up free tiles:', on: 'On', off: 'Off',
+      light: 'Light up free tiles:', sound: 'Sound:', on: 'On', off: 'Off',
       stats: 'Boards cleared: {w} of {n}',
       hint: 'Hint', undo: 'Undo', shuffle: 'Shuffle', menu: 'Menu', view: 'Change view',
       no3d: 'This browser can’t show the 3D board. Try another browser, or turn on hardware acceleration.',
@@ -29,7 +29,7 @@
       tilesLeft: '餘 {n} 張', pairsNow: '可拿 {n} 對', noPairs: '沒有可拿的對子',
       names: { cross: '十字', pyramid: '金字塔', towers: '雙塔', butterfly: '蝴蝶', mountain: '大山' },
       sizeDesc: '{n} 張牌', easy: '較易', hard: '較難',
-      light: '標示可拿的牌：', on: '開', off: '關',
+      light: '標示可拿的牌：', sound: '聲音：', on: '開', off: '關',
       stats: '已完成 {w} 局（共 {n} 局）',
       hint: '提示', undo: '還原', shuffle: '洗牌', menu: '主選單', view: '轉換視角',
       no3d: '這個瀏覽器不能顯示立體牌陣。請試用其他瀏覽器，或開啟硬件加速。',
@@ -44,6 +44,15 @@
 <p>💡 會指出一對可以拿的牌。↶ 還原上一對（或上一次洗牌）。卡住時按 🔀 把剩下的牌洗一洗。每一局開始時都一定可以清完。遊戲會自動儲存。</p>`,
     },
   });
+
+  // The Look: the table and tile backs every mahjong game shares, plus the 3D board's lighting.
+  const sw = (a, b) => `radial-gradient(circle at 35% 30%, ${a}, ${b})`;
+  U.setupLooks([{ id: 'lighting', name: { en: 'Lighting', 'zh-Hant': '燈光' }, choices: [
+    { id: 'day', name: { en: 'Daylight', 'zh-Hant': '日光' }, swatch: sw('#ffffff', '#9fb8a8') },
+    { id: 'warm', name: { en: 'Warm lamp', 'zh-Hant': '暖燈' }, swatch: sw('#ffe2b0', '#a8683a') },
+    { id: 'evening', name: { en: 'Evening', 'zh-Hant': '黃昏' }, swatch: sw('#ffd9a0', '#2a3260') },
+    { id: 'studio', name: { en: 'Bright', 'zh-Hant': '明亮' }, swatch: sw('#ffffff', '#dfe5ea') }] }],
+  () => applyLook());
 
   // ---------- state ----------
   let B = null;          // the board (see logic.js deal), saved as it is played
@@ -71,7 +80,16 @@
   const view = { ...VIEWS[saved], name: saved, auto: true };
   let renderer = null, scene, camera, group, meshes = [], ppu = 0, frame = 0;
   const anims = new Map(); // tile index -> { kind, t0 }
-  const IVORY = '#fbf7ea', BACK = '#2c9a66';
+  const IVORY = '#fbf7ea';
+  let BACK = U.backColors().lo; // the tile backs' colour (the Look's "Tile backs")
+  // Lighting (the Look's "Lighting"): the sky and ground light, the sun's colour, strength and place, and how dark shadows are.
+  const LIGHTS = {
+    day: { sky: 0xffffff, ground: 0x4a6a58, amb: 2.2, sun: 0xffffff, power: 1.6, at: [-6, 14, 8], shade: 0.3 },
+    warm: { sky: 0xfff0d8, ground: 0x5a4030, amb: 1.7, sun: 0xffc27a, power: 2.1, at: [-11, 9, 6], shade: 0.38 },
+    evening: { sky: 0x8fa6ff, ground: 0x1a1f33, amb: 1.0, sun: 0xffd9a0, power: 2.8, at: [12, 6, -3], shade: 0.5 },
+    studio: { sky: 0xffffff, ground: 0xd8dde3, amb: 2.9, sun: 0xffffff, power: 0.7, at: [1, 20, 3], shade: 0.14 },
+  };
+  let hemi = null, sun = null, floor = null;
 
   // Faces: each kind's SVG drawn on a canvas once; the sides are ivory over a green back.
   const textures = {};
@@ -102,22 +120,41 @@
     $('#boardWrap').appendChild(renderer.domElement);
     scene = new THREE.Scene();
     camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x4a6a58, 2.2));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-    sun.position.set(-6, 14, 8); sun.castShadow = true;
+    hemi = new THREE.HemisphereLight();
+    scene.add(hemi);
+    sun = new THREE.DirectionalLight();
+    sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 50 });
     scene.add(sun);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.3 }));
+    floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.3 }));
     floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
     scene.add(floor);
-    sideTex = canvasTexture((g, w, h) => {
-      g.fillStyle = IVORY; g.fillRect(0, 0, w, h);
-      g.fillStyle = BACK; g.fillRect(0, h * .62, w, h * .38);
-      g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, h * .6, w, h * .04);
-    }, 16, 64);
     setupPointer(renderer.domElement);
+    applyLook();
     return true;
+  }
+  // The sides of a tile: ivory over its coloured back.
+  const makeSideTex = () => canvasTexture((g, w, h) => {
+    g.fillStyle = IVORY; g.fillRect(0, 0, w, h);
+    g.fillStyle = BACK; g.fillRect(0, h * .62, w, h * .38);
+    g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, h * .6, w, h * .04);
+  }, 16, 64);
+  // Follow the Look: lighting, and the tile backs' colour.
+  function applyLook() {
+    if (!renderer) return;
+    const L = LIGHTS[window.Looks && Looks.get('lighting')] || LIGHTS.day;
+    hemi.color.set(L.sky); hemi.groundColor.set(L.ground); hemi.intensity = L.amb;
+    sun.color.set(L.sun); sun.intensity = L.power; sun.position.set(...L.at);
+    floor.material.opacity = L.shade;
+    const back = U.backColors().lo;
+    if (back !== BACK || !sideTex) {
+      BACK = back;
+      if (sideTex) sideTex.dispose();
+      sideTex = makeSideTex();
+      for (const m of meshes) for (const k of [0, 1, 4, 5]) m.material[k].map = sideTex;
+    }
+    if (B && group) paint(); else render();
   }
   const geometry = () => (geometry.g ||= new THREE.RoundedBoxGeometry(TW, TH, TD, 3, 0.09));
   function build() {
@@ -348,11 +385,13 @@
       return `<button class="big" data-layout="${name}"><span>${t('names')[name]}</span><small>${t('sizeDesc', { n })}</small></button>`;
     }).join('');
     for (const b of document.querySelectorAll('[data-light]')) b.classList.toggle('on', (b.dataset.light === 'on') === light);
+    for (const b of document.querySelectorAll('[data-sound]')) b.classList.toggle('on', (b.dataset.sound === 'on') === !U.isMuted());
     const st = stats();
     $('#stats').textContent = st.n ? t('stats', st) : '';
   }
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-act],[data-layout],[data-light]'); if (!b) return;
+    const b = e.target.closest('[data-act],[data-layout],[data-light],[data-sound]'); if (!b) return;
+    if (b.dataset.sound) { U.setMuted(b.dataset.sound === 'off'); renderMenu(); U.audio(); SFX.clack(); return; }
     U.audio();
     if (b.dataset.layout) {
       const name = b.dataset.layout;
@@ -371,7 +410,6 @@
     else if (act === 'view') doView();
   });
   $('#langBtn').onclick = () => { U.toggleLang(); renderMenu(); };
-  U.setupMute($('#muteBtn'));
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !U.modalOpen() && !$('#game').classList.contains('hidden')) toMenu();
   });

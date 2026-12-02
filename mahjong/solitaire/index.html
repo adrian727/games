@@ -20,8 +20,10 @@
     <div id="layouts"></div>
     <div class="levels"><span data-i18n="light">Light up free tiles:</span>
       <button class="seg" data-light="on" data-i18n="on">On</button><button class="seg" data-light="off" data-i18n="off">Off</button></div>
+    <div class="levels"><span data-i18n="sound">Sound:</span>
+      <button class="seg" data-sound="on" data-i18n="on">On</button><button class="seg" data-sound="off" data-i18n="off">Off</button></div>
     <p class="stats" id="stats"></p>
-    <div class="links"><button class="link" data-act="how" data-i18n="howTo">How to play</button></div>
+    <div class="links"><button class="link" data-act="how" data-i18n="howTo">How to play</button><button class="link" data-looks data-i18n="look">Look</button></div>
   </section>
 
   <section id="game" class="screen hidden">
@@ -32,13 +34,14 @@
       <button class="icon" data-act="undo" id="undoBtn" data-i18n-label="undo">↶</button>
       <button class="icon" data-act="shuffle" data-i18n-label="shuffle">🔀</button>
       <button class="icon" data-act="view" data-i18n-label="view">👁</button>
-      <button class="icon" id="muteBtn" aria-label="Sound">♪</button>
+      <button class="icon" data-looks data-i18n-label="look">🎨</button>
     </header>
     <div id="boardWrap"></div>
   </section>
 
   <div id="modal" class="hidden"><div class="card"><h2></h2><div class="body"></div><div class="actions"></div></div></div>
 </div>
+<script src="../../looks.js"></script>
 <script src="../common/tiles.js"></script>
 <script src="../common/ui.js"></script>
 <script src="vendor/three.js"></script>

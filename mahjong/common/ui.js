@@ -18,9 +18,9 @@
   // ---------- text ----------
   // Text every game uses; each game passes its own strings to i18n(), which win over these.
   const COMMON = {
-    en: { lang: '中文', ok: 'Got it', cancel: 'Cancel', menu: 'Menu', games: 'All mahjong games', you: 'You',
+    en: { lang: '中文', look: 'Look', ok: 'Got it', cancel: 'Cancel', menu: 'Menu', games: 'All mahjong games', you: 'You',
       winds: ['East', 'South', 'West', 'North'] },
-    'zh-Hant': { lang: 'EN', ok: '知道了', cancel: '取消', menu: '主選單', games: '所有麻將遊戲', you: '你',
+    'zh-Hant': { lang: 'EN', look: '外觀', ok: '知道了', cancel: '取消', menu: '主選單', games: '所有麻將遊戲', you: '你',
       winds: ['東', '南', '西', '北'] },
   };
   function detectLang() {
@@ -144,6 +144,8 @@
     win: () => [0, 4, 7, 12, 16].forEach((s, i) => tone(523 * Math.pow(2, s / 12), .3, 'triangle', .08, i * .09)),
     lose: () => [7, 4, 0].forEach((s, i) => tone(392 * Math.pow(2, s / 12), .3, 'triangle', .06, i * .14)),
   };
+  const isMuted = () => muted;
+  function setMuted(v) { muted = !!v; store.set('muted', muted ? '1' : '0'); }
   function setupMute(btn) {
     btn.classList.toggle('off', muted);
     btn.addEventListener('click', () => { muted = !muted; store.set('muted', muted ? '1' : '0'); btn.classList.toggle('off', muted); });
@@ -173,6 +175,29 @@
   const info = (title, body) => showModal(title, body, [[t('ok'), null, true]], { left: true, dismiss: true });
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && modalOpen() && modalDismiss) hideModal(); });
 
+  // ---------- looks (../../looks.js): the table and the tile backs, shared by every mahjong game ----------
+  // Solitaire adds its lighting (extra options) and redraws its 3D board when a look changes (onChange).
+  const swTable = (a, b, c) => `radial-gradient(circle at 50% 35%, ${a}, ${b} 55%, ${c})`;
+  const TABLES = [['green', '#1f7a4e', '#13573a', '#0a3424', 'Green felt', '綠色枱布'], ['blue', '#2d68a8', '#1c477e', '#0d2749', 'Blue felt', '藍色枱布'],
+    ['wine', '#943250', '#651d35', '#360d1b', 'Wine red', '酒紅色'], ['wood', '#93633a', '#654226', '#352211', 'Wood', '木紋色'],
+    ['charcoal', '#50565f', '#32363c', '#18191c', 'Charcoal', '炭灰色']];
+  // Each back: [id, light, dark, edge (the colour under a tile), English, Chinese].
+  const BACKS = [['green', '#46b883', '#1c7a50', '#1c6a47', 'Green', '綠色'], ['blue', '#5a8fe0', '#2456a8', '#1f4a8c', 'Blue', '藍色'],
+    ['orange', '#f6a64a', '#c9641a', '#a95314', 'Orange', '橙色'], ['red', '#e0606a', '#a8202c', '#8a1a24', 'Red', '紅色']];
+  function setupLooks(extra = [], onChange) {
+    if (!window.Looks) return;
+    Looks.setup({ key: 'mahjong-look', onChange, options: [
+      { id: 'table', name: { en: 'Table', 'zh-Hant': '枱面' },
+        choices: TABLES.map(([id, a, b, c, en, zh]) => ({ id, name: { en, 'zh-Hant': zh }, swatch: swTable(a, b, c) })) },
+      { id: 'back', name: { en: 'Tile backs', 'zh-Hant': '牌背' },
+        choices: BACKS.map(([id, hi, lo, edge, en, zh]) => ({ id, name: { en, 'zh-Hant': zh },
+          swatch: `linear-gradient(180deg, #fbf7ea 0 55%, ${edge} 55%), linear-gradient(160deg, ${hi}, ${lo})` })) },
+      ...extra] });
+  }
+  // The chosen back's colours, for drawing (Solitaire's 3D tiles).
+  const backColors = () => { const b = BACKS.find(x => window.Looks && x[0] === Looks.get('back')) || BACKS[0]; return { hi: b[1], lo: b[2], edge: b[3] }; };
+  document.addEventListener('click', e => { if (e.target.closest('[data-looks]') && window.Looks) info(t('look'), Looks.panel()); });
+
   // ---------- layout ----------
   // Put the top bar above the board, or as a column beside it (#game.side), whichever lets fit() (which
   // sizes the board and returns how big the tiles came out) make the tiles bigger.
@@ -194,6 +219,6 @@
 
   window.MahjongUI = {
     $, store, i18n, t, applyText, toggleLang, get lang() { return I.lang; }, get strings() { return I.strings[I.lang]; },
-    faceSVG, tileH, backH, audio, SFX, setupMute, showModal, hideModal, modalOpen, info, layout, remPx, signed, sign,
+    faceSVG, tileH, backH, audio, SFX, setupMute, isMuted, setMuted, setupLooks, backColors, showModal, hideModal, modalOpen, info, layout, remPx, signed, sign,
   };
 })();

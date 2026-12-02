@@ -21,7 +21,7 @@
     <div class="levels"><span data-i18n="level">Computer players</span>
       <button class="seg" data-level="easy" data-i18n="easy">Easy</button><button class="seg" data-level="normal" data-i18n="normal">Normal</button></div>
     <p class="stats" id="stats"></p>
-    <div class="links"><button class="link" data-act="how" data-i18n="howTo">How to play</button><button class="link" data-act="score" data-i18n="scoreTable">Faan table</button></div>
+    <div class="links"><button class="link" data-act="how" data-i18n="howTo">How to play</button><button class="link" data-looks data-i18n="look">Look</button><button class="link" data-act="score" data-i18n="scoreTable">Faan table</button></div>
   </section>
 
   <section id="game" class="screen hidden">
@@ -29,6 +29,7 @@
       <button class="icon" data-act="menu" aria-label="Menu">‹</button>
       <h2 id="gameTitle"></h2>
       <button class="icon" data-act="score" data-i18n-label="scoreTable">番</button>
+      <button class="icon" data-looks data-i18n-label="look">🎨</button>
       <button class="icon" id="hintBtn" aria-label="Hints">💡</button>
       <button class="icon" id="muteBtn" aria-label="Sound">♪</button>
     </header>
@@ -52,6 +53,7 @@
 
   <div id="modal" class="hidden"><div class="card"><h2></h2><div class="body"></div><div class="actions"></div></div></div>
 </div>
+<script src="../../looks.js"></script>
 <script src="../common/tiles.js"></script>
 <script src="../common/ui.js"></script>
 <script src="../common/table.js"></script>

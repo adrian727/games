@@ -152,6 +152,13 @@ where the faces are easiest to read. A tap (moving less than 10 px) picks the ti
 build step. It's 2.1 MB (about 425 KB as GitHub Pages sends it, gzipped). To update it:
 `npm pack three && tar xzf three-*.tgz && python3 make-three.py package > three.js`.
 
+## Look
+
+🎨 (or "Look" on the menus) picks the table colour and the tile backs, shared by every mahjong game
+(`mahjong-look`), through the site's `looks.js`. Solitaire adds the lighting of its 3D board: daylight,
+a warm lamp, evening (low sun, long shadows) or bright (soft, almost no shadows). Because its top bar
+had no room for a seventh button, Solitaire's sound switch is on its menu instead of ♪.
+
 ## Saving
 
 `mahjong-hongkong-save`, `mahjong-taiwan-save`, `mahjong-riichi-save` and `mahjong-solitaire-save` hold

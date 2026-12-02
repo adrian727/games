@@ -29,8 +29,11 @@
     <a class="big" href="taiwan/"><span class="ic">台</span><span><span data-i18n="taiwan">Taiwanese</span><small data-i18n="taiwanDesc"></small></span></a>
     <a class="big" href="riichi/"><span class="ic">立</span><span><span data-i18n="riichi">Riichi</span><small data-i18n="riichiDesc"></small></span></a>
     <a class="big" href="solitaire/"><span class="ic">疊</span><span><span data-i18n="solitaire">Solitaire</span><small data-i18n="solitaireDesc"></small></span></a>
+    <button class="link" data-looks data-i18n="look">Look</button>
   </section>
+  <div id="modal" class="hidden"><div class="card"><h2></h2><div class="body"></div><div class="actions"></div></div></div>
 </div>
+<script src="../looks.js"></script>
 <script src="common/ui.js"></script>
 <script>
   'use strict';
@@ -46,6 +49,7 @@
       riichi: '日本麻將', riichiDesc: '立直、役和寶牌・對三位電腦玩家',
       solitaire: '麻將對對碰', solitaireDesc: '從立體牌陣中兩張兩張拿走相同的牌' },
   });
+  MahjongUI.setupLooks();
   MahjongUI.applyText();
   MahjongUI.$('#langBtn').onclick = () => MahjongUI.toggleLang();
 </script>

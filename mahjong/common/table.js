@@ -46,6 +46,7 @@
   function start(cfg) {
     const L = cfg.L, K = cfg.key;
     U.i18n(TEXT, cfg.strings);
+    U.setupLooks();
     if (cfg.migrate) cfg.migrate();
     const fmt = cfg.fmt || U.signed, fmtDelta = cfg.fmtDelta || U.signed;
 
