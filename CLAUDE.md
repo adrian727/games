@@ -45,6 +45,8 @@ no-reply address, set in this repo's git config; leave it that way.
 - English and Traditional Chinese for all text (`STRINGS` or the game's
   equivalent); `?lang=en` / `?lang=zh-Hant` force one.
 - Every game's menu links back to the list above it (`<a class="home" href="../">`).
+- Every game has a Look picker (root `looks.js`, see `GAMES.md`). New colours go in
+  as CSS variables switched by `html[data-<option>="..."]`, not hard-coded.
 - Portrait-only on phones, for games too cramped on a phone on its side:
   `<html class="portrait-only">` and a link to the root `portrait.css`. Use it
   only where landscape really doesn't work; the side layout is the default.

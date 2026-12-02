@@ -2,11 +2,16 @@
 /* Everything is sized in rem, and the root size grows with the screen, so text and buttons stay big
    (the players include older people). The board fills #boardWrap (game.js: fitBoard). */
 html { font-size: clamp(17px, calc(12px + 1.6vmin), 30px); }
+/* Looks (../looks.js, set in game.js): the background, as variables. */
+:root { --bg-a: #5a2c5e; --bg-b: #2a1534; --bg-c: #140a1c; --panel-a: #4a2552; --panel-b: #2c1636; }
+html[data-bg="navy"] { --bg-a: #22407a; --bg-b: #101f40; --bg-c: #070f22; --panel-a: #23406e; --panel-b: #142646; }
+html[data-bg="charcoal"] { --bg-a: #4a4f57; --bg-b: #26292d; --bg-c: #121315; --panel-a: #3d4249; --panel-b: #25282c; }
+html[data-bg="forest"] { --bg-a: #2f6a3e; --bg-b: #163a22; --bg-c: #0a1d10; --panel-a: #2a5c38; --panel-b: #173822; }
 html, body { margin: 0; height: 100%; height: 100dvh; overscroll-behavior: none; }
 body {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   color: #fbeff4;
-  background: radial-gradient(circle at 50% 0%, #5a2c5e 0%, #2a1534 55%, #140a1c 100%) fixed;
+  background: radial-gradient(circle at 50% 0%, var(--bg-a) 0%, var(--bg-b) 55%, var(--bg-c) 100%) fixed;
   overflow: hidden;
   -webkit-user-select: none; user-select: none;
 }
@@ -77,7 +82,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 
 /* Modal */
 #modal { position: fixed; inset: 0; background: rgba(12,4,18,.65); display: grid; place-items: center; z-index: 10; padding: 1rem; }
-.card { width: min(26rem, 100%); max-height: 90%; overflow-y: auto; background: linear-gradient(180deg, #4a2552, #2c1636);
+.card { width: min(26rem, 100%); max-height: 90%; overflow-y: auto; background: linear-gradient(180deg, var(--panel-a), var(--panel-b));
   border: 1px solid rgba(255,255,255,.18); border-radius: 1.25rem; padding: 1.4rem; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
 .card h2 { margin: 0 0 0.75rem; font-size: 1.6rem; }
 .card .body { font-size: 1.1rem; line-height: 1.5; opacity: .92; }
@@ -105,3 +110,5 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
   .tag { margin: -0.25rem 0 0.375rem; }
   .big { padding: 0.6rem 1rem; font-size: 1.15rem; }
 }
+
+.links { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }

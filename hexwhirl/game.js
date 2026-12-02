@@ -23,7 +23,7 @@ const PALETTE = [
 // ---------- i18n ----------
 const STRINGS = {
   en: {
-    tagline: 'turn the hexes', lang: '中文', allGames: 'All games', howTo: 'How to play', howTitle: 'How to play', ok: 'Got it',
+    tagline: 'turn the hexes', lang: '中文', allGames: 'All games', look: 'Look', howTo: 'How to play', howTitle: 'How to play', ok: 'Got it',
     classic: 'Classic', zen: 'Zen', rush: 'Rush',
     classicDesc: 'Clear the bombs before they count down.', zenDesc: 'No bombs, no clock. Just turn.',
     rushDesc: 'Score as much as you can in 3 minutes.',
@@ -39,7 +39,7 @@ const STRINGS = {
 <p><b>Bombs</b> (Classic): each one counts down every time you clear something. Clear it before it reaches 0.</p>`,
   },
   'zh-Hant': {
-    tagline: '轉動六角格', lang: 'EN', allGames: '所有遊戲', howTo: '玩法', howTitle: '玩法', ok: '知道了',
+    tagline: '轉動六角格', lang: 'EN', allGames: '所有遊戲', look: '外觀', howTo: '玩法', howTitle: '玩法', ok: '知道了',
     classic: '經典模式', zen: '禪模式', rush: '限時模式',
     classicDesc: '在炸彈倒數完之前把它消除。', zenDesc: '沒有炸彈、沒有時限，盡情轉動。',
     rushDesc: '在 3 分鐘內盡量拿高分。',
@@ -488,6 +488,20 @@ async function explode(k) {
 }
 
 // ---------- rendering ----------
+// ---------- looks (../looks.js): piece style and background ----------
+if (window.Looks) Looks.setup({ key: 'hexwhirl-look', options: [
+  { id: 'pieces', name: { en: 'Pieces', 'zh-Hant': '棋子' }, choices: [
+      { id: 'jewel', name: { en: 'Jewels', 'zh-Hant': '寶石' }, swatch: 'radial-gradient(circle at 35% 30%, #fff 0 8%, #ff8a9a 20%, #f0334a 55%, #7d0c1e)' },
+      { id: 'bold', name: { en: 'Bold', 'zh-Hant': '鮮明' }, swatch: 'radial-gradient(circle, #f0334a 0 52%, #2a0610 53% 62%, transparent 63%), #f4f4f8' },
+      { id: 'candy', name: { en: 'Candy', 'zh-Hant': '糖果' }, swatch: 'radial-gradient(circle at 35% 30%, #fff 0 18%, #ffc2c8 45%, #ff7d8e)' }] },
+  { id: 'bg', name: { en: 'Background', 'zh-Hant': '背景' }, choices: [
+      { id: 'teal', name: { en: 'Teal', 'zh-Hant': '藍綠' }, swatch: 'radial-gradient(circle at 50% 0%, #135a63, #0b2e3a 55%, #061722)' },
+      { id: 'night', name: { en: 'Night', 'zh-Hant': '夜空' }, swatch: 'radial-gradient(circle at 50% 0%, #3a2a7a, #17123a 55%, #0b0920)' },
+      { id: 'forest', name: { en: 'Forest', 'zh-Hant': '森林' }, swatch: 'radial-gradient(circle at 50% 0%, #2f6a3e, #163a22 55%, #0a1d10)' },
+      { id: 'sunset', name: { en: 'Sunset', 'zh-Hant': '晚霞' }, swatch: 'radial-gradient(circle at 50% 0%, #8a3a5a, #4a1a3a 55%, #200a1a)' }] },
+] });
+const pieceStyle = () => (window.Looks && Looks.get('pieces')) || 'jewel';
+document.addEventListener('click', e => { if (e.target.closest('[data-looks]')) showModal(t('look'), Looks.panel(), [[t('ok'), () => {}, true]], true); });
 const canvas = $('#board'), ctx = canvas.getContext('2d');
 function hexPath(x, y, r) {
   ctx.beginPath();
@@ -536,13 +550,25 @@ function drawPiece(p, tm) {
     ctx.beginPath(); ctx.arc(x, y, ir, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
     ctx.beginPath(); ctx.arc(x, y, ir * .45, 0, Math.PI * 2); ctx.fillStyle = '#eef3fb'; ctx.fill();
   } else {
-    const P = PALETTE[p.color];
-    const gr = ctx.createLinearGradient(x, y - r, x, y + r);
-    gr.addColorStop(0, P.light); gr.addColorStop(.42, P.base); gr.addColorStop(1, P.dark);
-    hexPath(x, y, r); ctx.fillStyle = gr; ctx.fill();
-    hexPath(x, y, r * .76); ctx.fillStyle = P.base; ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.18)';
-    ctx.beginPath(); ctx.ellipse(x - r * .12, y - r * .42, r * .45, r * .16, -.2, 0, Math.PI * 2); ctx.fill();
+    const P = PALETTE[p.color], style = pieceStyle();
+    if (style === 'bold') {
+      // Flat colour, a thick dark rim and a white symbol: the clearest pieces.
+      hexPath(x, y, r); ctx.fillStyle = P.dark; ctx.fill();
+      hexPath(x, y, r * .84); ctx.fillStyle = P.base; ctx.fill();
+    } else if (style === 'candy') {
+      const gr = ctx.createLinearGradient(x, y - r, x, y + r);
+      gr.addColorStop(0, '#ffffff'); gr.addColorStop(.45, P.light); gr.addColorStop(1, P.base);
+      hexPath(x, y, r); ctx.fillStyle = gr; ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.6)';
+      ctx.beginPath(); ctx.ellipse(x - r * .1, y - r * .45, r * .5, r * .17, -.2, 0, Math.PI * 2); ctx.fill();
+    } else {
+      const gr = ctx.createLinearGradient(x, y - r, x, y + r);
+      gr.addColorStop(0, P.light); gr.addColorStop(.42, P.base); gr.addColorStop(1, P.dark);
+      hexPath(x, y, r); ctx.fillStyle = gr; ctx.fill();
+      hexPath(x, y, r * .76); ctx.fillStyle = P.base; ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.18)';
+      ctx.beginPath(); ctx.ellipse(x - r * .12, y - r * .42, r * .45, r * .16, -.2, 0, Math.PI * 2); ctx.fill();
+    }
     if (p.kind === 'bomb') {
       const warn = p.timer <= 3, pulse = warn ? .5 + .5 * Math.sin(tm / 90) : 0;
       ctx.beginPath(); ctx.arc(x, y, r * .5, 0, Math.PI * 2);
@@ -552,8 +578,8 @@ function drawPiece(p, tm) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(p.timer, x, y + r * .03);
     } else {
-      ctx.fillStyle = P.light; ctx.globalAlpha = p.a * .85;
-      symbol(P.sym, x, y, r * .3);
+      ctx.fillStyle = style === 'bold' ? '#ffffff' : style === 'candy' ? P.dark : P.light; ctx.globalAlpha = p.a * (style === 'jewel' ? .85 : 1);
+      symbol(P.sym, x, y, r * (style === 'bold' ? .34 : .3));
       ctx.globalAlpha = p.a;
     }
     if (p.kind === 'nova') {

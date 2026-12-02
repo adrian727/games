@@ -27,6 +27,21 @@ A game that doesn't work on a phone on its side can be made portrait-only:
 it covers the page with "turn your phone upright"; tablets and desktops are
 unaffected. Mahjong (all of it), Bridge, Big Two and 十三張 use it.
 
+Every game has a **Look** (外觀) picker: 🎨 in the top bar or a "Look" link on
+the menu. The root `looks.js` draws it and saves the choice per game (or
+family: all card games share one, all mahjong games another), setting
+`<html data-table="blue" ...>` for the CSS; canvas and 3D games redraw from
+`Looks.get()`. What each offers:
+
+| Game | Look options |
+|---|---|
+| Prism Drop | Gems (jewels, bold, candy), background |
+| Hexwhirl | Pieces (jewels, bold, candy), background |
+| Nudge | Tile colours (sunset, ocean, garden, bold), background |
+| Cards | Table (green, blue, wine, wood, charcoal), card backs |
+| Dominoes | Table, tiles (black or ivory), tile backs |
+| Mahjong | Table, tile backs; Solitaire also lighting (daylight, warm lamp, evening, bright) |
+
 The one library is three.js, for Mahjong Solitaire's 3D board: a single
 vendored file (`mahjong/solitaire/vendor/three.js`, see that game's README),
 not loaded from a CDN.

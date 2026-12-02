@@ -5,21 +5,40 @@ const L = window.NudgeLogic;
 const MOVE_MS = 110;
 
 // Tile colours by tier. Glide: 2 is tier 0, 4 tier 1... Step: 3 is tier 0, 6 tier 1...; 1 and 2 have their own.
-const TIERS = ['#fff4d6', '#ffe08a', '#ffc163', '#ff9f5a', '#ff7b6b', '#f45d8a', '#d95bb5',
-  '#a66be0', '#7a7cf0', '#4f95f2', '#36b5d9', '#2fc7a6', '#59d36b'];
+// Tile colours by size, in each of the Looks' tile sets (the first three are light, with dark numbers).
+const TIER_SETS = {
+  sunset: ['#fff4d6', '#ffe08a', '#ffc163', '#ff9f5a', '#ff7b6b', '#f45d8a', '#d95bb5', '#a66be0', '#7a7cf0', '#4f95f2', '#36b5d9', '#2fc7a6', '#59d36b'],
+  ocean: ['#eaf6ff', '#cdeaff', '#a9dcff', '#5fb4f0', '#3a97e0', '#2a78cc', '#2f5fbf', '#4a4fb8', '#6543a8', '#2f8fa0', '#22a08a', '#1f8a5a', '#d9a441'],
+  garden: ['#f6f8dc', '#e6f0a8', '#cfe47c', '#9fcf55', '#6fb84a', '#3f9e4a', '#2f8a5e', '#2a7a7e', '#c98a2e', '#d9663a', '#c84a4a', '#a8406e', '#7a4aa8'],
+  bold: ['#ffffff', '#fff27a', '#ffd23f', '#ff8c1a', '#e8402a', '#c2185b', '#7b1fa2', '#3949ab', '#1e88e5', '#00897b', '#43a047', '#6d4c41', '#37474f'],
+};
+const TIER_NAMES = { sunset: ['Sunset', '日落'], ocean: ['Ocean', '海洋'], garden: ['Garden', '花園'], bold: ['Bold', '鮮明'] };
+// ---------- looks (../looks.js): tile colours and background ----------
+if (window.Looks) Looks.setup({ key: 'nudge-look', options: [
+  { id: 'tiles', name: { en: 'Tiles', 'zh-Hant': '方塊' }, choices: Object.keys(TIER_SETS).map(id => ({ id,
+    name: { en: TIER_NAMES[id][0], 'zh-Hant': TIER_NAMES[id][1] },
+    swatch: `linear-gradient(90deg, ${TIER_SETS[id].slice(1, 9).join(', ')})` })) },
+  { id: 'bg', name: { en: 'Background', 'zh-Hant': '背景' }, choices: [
+      { id: 'plum', name: { en: 'Plum', 'zh-Hant': '梅紫' }, swatch: 'radial-gradient(circle at 50% 0%, #5a2c5e, #2a1534 55%, #140a1c)' },
+      { id: 'navy', name: { en: 'Navy', 'zh-Hant': '深藍' }, swatch: 'radial-gradient(circle at 50% 0%, #22407a, #101f40 55%, #070f22)' },
+      { id: 'charcoal', name: { en: 'Charcoal', 'zh-Hant': '炭灰' }, swatch: 'radial-gradient(circle at 50% 0%, #4a4f57, #26292d 55%, #121315)' },
+      { id: 'forest', name: { en: 'Forest', 'zh-Hant': '森林' }, swatch: 'radial-gradient(circle at 50% 0%, #2f6a3e, #163a22 55%, #0a1d10)' }] },
+], onChange: id => { if (id === 'tiles' && G) { drawBoard(); drawNext(); } } });
+const tiers = () => TIER_SETS[window.Looks && Looks.get('tiles')] || TIER_SETS.sunset;
+document.addEventListener('click', e => { if (e.target.closest('[data-looks]')) showModal(t('look'), Looks.panel(), [[t('ok'), () => {}, true]], true); });
 const STEP_ONE = '#5fd3b4', STEP_TWO = '#b48cf2', TOP = '#20162e';
 function tileColors(v, mode) {
   if (mode === 'step' && v === 1) return [STEP_ONE, '#0f3d33'];
   if (mode === 'step' && v === 2) return [STEP_TWO, '#2c1650'];
   const tier = mode === 'step' ? Math.log2(v / 3) : Math.log2(v) - 1;
-  if (tier >= TIERS.length) return [TOP, '#ffd75e'];
-  return [TIERS[tier], tier <= 2 ? '#4a2440' : '#ffffff'];
+  if (tier >= tiers().length) return [TOP, '#ffd75e'];
+  return [tiers()[tier], tier <= 2 ? '#4a2440' : '#ffffff'];
 }
 
 // ---------- i18n ----------
 const STRINGS = {
   en: {
-    tagline: 'swipe, merge, grow', lang: '中文', allGames: 'All games', howTo: 'How to play', howTitle: 'How to play', ok: 'Got it',
+    tagline: 'swipe, merge, grow', lang: '中文', allGames: 'All games', look: 'Look', howTo: 'How to play', howTitle: 'How to play', ok: 'Got it',
     step: 'Step', glide: 'Glide',
     stepDesc: 'Every tile moves one cell. 1 + 2 make 3; then match equals.',
     glideDesc: 'Tiles slide all the way. Match equals to double them.',
@@ -36,7 +55,7 @@ const STRINGS = {
 <p>Your game is saved as you play: leave and come back to it any time.</p>`,
   },
   'zh-Hant': {
-    tagline: '滑動・合併・長大', lang: 'EN', allGames: '所有遊戲', howTo: '玩法', howTitle: '玩法', ok: '知道了',
+    tagline: '滑動・合併・長大', lang: 'EN', allGames: '所有遊戲', look: '外觀', howTo: '玩法', howTitle: '玩法', ok: '知道了',
     step: '一步模式', glide: '滑行模式',
     stepDesc: '每次所有方塊只移動一格。1 + 2 = 3，之後相同的合併。',
     glideDesc: '方塊一直滑到盡頭，相同的合併翻倍。',
@@ -164,7 +183,7 @@ function drawNext() {
   const box = $('#nextBox'), el = $('#next');
   box.classList.toggle('hidden', G.mode !== 'step');
   if (G.mode !== 'step' || !G.next) return;
-  if (G.next.bonus) { el.style.background = TIERS[5]; el.style.color = '#fff'; el.textContent = '+'; return; }
+  if (G.next.bonus) { el.style.background = tiers()[5]; el.style.color = '#fff'; el.textContent = '+'; return; }
   const [bg, fg] = tileColors(G.next.v, 'step');
   el.style.background = bg; el.style.color = fg; el.textContent = G.next.v;
 }

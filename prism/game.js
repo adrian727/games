@@ -54,7 +54,7 @@ const STRINGS = {
   en: {
     tagline: 'a match-three puzzle', classic: 'Classic', puzzle: 'Puzzle', puzzleDesc: 'Levels with goals and a move limit.',
     powerGems: 'Power gems', levelBonus: 'Level-up bonus', timer: 'Timer', on: 'On', off: 'Off', min: '{n} min',
-    puzzleLevels: 'Puzzle levels', hint: 'Hint', lang: '中文', allGames: 'All games',
+    puzzleLevels: 'Puzzle levels', hint: 'Hint', lang: '中文', allGames: 'All games', look: 'Look', ok2: 'OK',
     descEndless: 'Endless. Play until no moves are left.', descTimed: 'Score as much as you can in {n} min.',
     descNoPower: ' No power gems.', descBonus: ' Full bar sets off a bonus.',
     bestFor: 'Best ({v}): {n}', vClassic: 'Classic', vOriginal: 'Original', vBonus: 'Bonus',
@@ -74,7 +74,7 @@ const STRINGS = {
   'zh-Hant': {
     tagline: '三消益智遊戲', classic: '經典模式', puzzle: '關卡模式', puzzleDesc: '有目標和步數限制的關卡。',
     powerGems: '特殊寶石', levelBonus: '升級紅利', timer: '計時', on: '開', off: '關', min: '{n} 分鐘',
-    puzzleLevels: '關卡', hint: '提示', lang: 'EN', allGames: '所有遊戲',
+    puzzleLevels: '關卡', hint: '提示', lang: 'EN', allGames: '所有遊戲', look: '外觀', ok2: '好',
     descEndless: '無限模式，直到無法再移動為止。', descTimed: '在 {n} 分鐘內盡量拿高分。',
     descNoPower: '沒有特殊寶石。', descBonus: '填滿寶石計量器可獲得紅利！',
     bestFor: '最高分（{v}）：{n}', vClassic: '經典', vOriginal: '原版', vBonus: '紅利',
@@ -184,7 +184,22 @@ function updateTweens(t) {
 // ---------- rendering setup ----------
 const canvas = $('#board'), ctx = canvas.getContext('2d');
 let dpr = 1, cell = 60;
+// ---------- looks (../looks.js): gem style and background ----------
+// The shapes and colours stay the same in every style (puzzle goals name them); only the finish changes.
 const sprites = new Map();
+if (window.Looks) Looks.setup({ key: 'prismdrop-look', options: [
+  { id: 'gems', name: { en: 'Gems', 'zh-Hant': '寶石' }, choices: [
+      { id: 'jewel', name: { en: 'Jewels', 'zh-Hant': '寶石' }, swatch: 'radial-gradient(circle at 35% 30%, #fff 0 8%, #ff8a9a 20%, #f0334a 55%, #7d0c1e)' },
+      { id: 'bold', name: { en: 'Bold', 'zh-Hant': '鮮明' }, swatch: 'radial-gradient(circle, #f0334a 0 52%, #2a0610 53% 62%, transparent 63%), #f4f4f8' },
+      { id: 'candy', name: { en: 'Candy', 'zh-Hant': '糖果' }, swatch: 'radial-gradient(circle at 35% 30%, #fff 0 18%, #ffc2c8 45%, #ff7d8e)' }] },
+  { id: 'bg', name: { en: 'Background', 'zh-Hant': '背景' }, choices: [
+      { id: 'night', name: { en: 'Night', 'zh-Hant': '夜空' }, swatch: 'radial-gradient(circle at 50% 0%, #3a2a7a, #17123a 55%, #0b0920)' },
+      { id: 'ocean', name: { en: 'Ocean', 'zh-Hant': '海洋' }, swatch: 'radial-gradient(circle at 50% 0%, #1d5a8a, #0e2d52 55%, #06162b)' },
+      { id: 'sunset', name: { en: 'Sunset', 'zh-Hant': '晚霞' }, swatch: 'radial-gradient(circle at 50% 0%, #8a3a5a, #4a1a3a 55%, #200a1a)' },
+      { id: 'forest', name: { en: 'Forest', 'zh-Hant': '森林' }, swatch: 'radial-gradient(circle at 50% 0%, #2f6a3e, #163a22 55%, #0a1d10)' }] },
+], onChange: id => { if (id === 'gems') sprites.clear(); } });
+const gemStyle = () => (window.Looks && Looks.get('gems')) || 'jewel';
+document.addEventListener('click', e => { if (e.target.closest('[data-looks]')) modal(t('look'), Looks.panel(), [[t('ok2'), hideModal, true]]); });
 
 function rrect(x, X, Y, W, H, R) {
   x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R);
@@ -237,17 +252,31 @@ function makeSprite(color, special) {
     x.lineWidth = r * 0.08; x.strokeStyle = 'rgba(255,255,255,.85)'; x.stroke();
     return cv;
   }
-  const C = PALETTE[color];
+  const C = PALETTE[color], style = gemStyle();
   x.save(); x.translate(0, r * 0.1); gemPath(x, C.shape, r); x.fillStyle = 'rgba(0,0,0,.35)'; x.fill(); x.restore();
   gemPath(x, C.shape, r);
-  const g = x.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.05, 0, 0, r * 1.25);
-  g.addColorStop(0, C.light); g.addColorStop(0.45, C.base); g.addColorStop(1, C.dark);
-  x.fillStyle = g; x.fill();
-  x.lineWidth = Math.max(1, r * 0.07); x.strokeStyle = C.dark; x.stroke();
-  x.save(); x.scale(0.55, 0.55); gemPath(x, C.shape, r); x.restore();
-  x.fillStyle = 'rgba(255,255,255,.2)'; x.fill();
-  x.beginPath(); x.ellipse(-r * 0.3, -r * 0.42, r * 0.28, r * 0.13, -0.5, 0, Math.PI * 2);
-  x.fillStyle = 'rgba(255,255,255,.6)'; x.fill();
+  if (style === 'bold') {
+    // Flat colour and a thick dark outline: the clearest shapes.
+    x.fillStyle = C.base; x.fill();
+    x.lineWidth = Math.max(2, r * 0.16); x.strokeStyle = C.dark; x.stroke();
+  } else if (style === 'candy') {
+    // Pale and glossy, with a white rim.
+    const g = x.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.05, 0, 0, r * 1.2);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, C.light); g.addColorStop(1, C.base);
+    x.fillStyle = g; x.fill();
+    x.lineWidth = Math.max(1.5, r * 0.11); x.strokeStyle = 'rgba(255,255,255,.95)'; x.stroke();
+    x.beginPath(); x.ellipse(-r * 0.25, -r * 0.45, r * 0.42, r * 0.17, -0.4, 0, Math.PI * 2);
+    x.fillStyle = 'rgba(255,255,255,.75)'; x.fill();
+  } else {
+    const g = x.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.05, 0, 0, r * 1.25);
+    g.addColorStop(0, C.light); g.addColorStop(0.45, C.base); g.addColorStop(1, C.dark);
+    x.fillStyle = g; x.fill();
+    x.lineWidth = Math.max(1, r * 0.07); x.strokeStyle = C.dark; x.stroke();
+    x.save(); x.scale(0.55, 0.55); gemPath(x, C.shape, r); x.restore();
+    x.fillStyle = 'rgba(255,255,255,.2)'; x.fill();
+    x.beginPath(); x.ellipse(-r * 0.3, -r * 0.42, r * 0.28, r * 0.13, -0.5, 0, Math.PI * 2);
+    x.fillStyle = 'rgba(255,255,255,.6)'; x.fill();
+  }
   if (special === 'h' || special === 'v') {
     x.save(); gemPath(x, C.shape, r); x.clip();
     x.fillStyle = 'rgba(255,255,255,.6)';
