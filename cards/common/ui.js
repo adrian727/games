@@ -19,12 +19,12 @@
   // Text every card game uses; each game passes its own STRINGS to i18n(), which win over these.
   const COMMON = {
     en: {
-      lang: '中文', ok: 'OK', cancel: 'Cancel', menu: 'Menu', rules: 'How to play', newGame: 'New game',
+      lang: '中文', look: 'Look', ok: 'OK', cancel: 'Cancel', menu: 'Menu', rules: 'How to play', newGame: 'New game',
       allGames: 'All card games', you: 'You', next: 'Next deal', playAgain: 'Play again',
       pool: ['Ming', 'Fong', 'Keung', 'Chun', 'Wah', 'Ling', 'Kit', 'Mei', 'Fai', 'Sze', 'Wai', 'Yan', 'Ho', 'Kei', 'Shan', 'Lun'],
     },
     'zh-Hant': {
-      lang: 'EN', ok: '知道了', cancel: '取消', menu: '主選單', rules: '玩法', newGame: '新遊戲',
+      lang: 'EN', look: '外觀', ok: '知道了', cancel: '取消', menu: '主選單', rules: '玩法', newGame: '新遊戲',
       allGames: '所有撲克遊戲', you: '你', next: '下一局', playAgain: '再玩一次',
       pool: ['阿明', '阿芳', '阿強', '阿珍', '阿華', '阿玲', '阿傑', '阿美', '阿輝', '阿詩', '阿偉', '阿欣', '阿豪', '阿琪', '阿珊', '阿倫'],
     },
@@ -104,6 +104,23 @@
   const cardH = (c, cls = '', attrs = '') =>
     c == null ? `<i class="pc back ${cls}" ${attrs}></i>` : `<i class="pc c${c} ${cls}" data-c="${c}" ${attrs}></i>`;
 
+  // ---------- looks (../../looks.js): the table and the card backs, shared by all the card games ----------
+  if (window.Looks) {
+    Looks.setup({ key: 'cards-look', options: [
+      { id: 'table', name: { en: 'Table', 'zh-Hant': '枱面' }, choices: [
+        { id: 'green', name: { en: 'Green felt', 'zh-Hant': '綠色枱布' }, swatch: 'radial-gradient(circle at 50% 35%, #1d7a5a, #135740 55%, #0a3527)' },
+        { id: 'blue', name: { en: 'Blue felt', 'zh-Hant': '藍色枱布' }, swatch: 'radial-gradient(circle at 50% 35%, #2d68a8, #1c477e 55%, #0d2749)' },
+        { id: 'wine', name: { en: 'Wine red', 'zh-Hant': '酒紅色' }, swatch: 'radial-gradient(circle at 50% 35%, #943250, #651d35 55%, #360d1b)' },
+        { id: 'wood', name: { en: 'Wood', 'zh-Hant': '木紋色' }, swatch: 'radial-gradient(circle at 50% 35%, #93633a, #654226 55%, #352211)' },
+        { id: 'charcoal', name: { en: 'Charcoal', 'zh-Hant': '炭灰色' }, swatch: 'radial-gradient(circle at 50% 35%, #50565f, #32363c 55%, #18191c)' }] },
+      { id: 'back', name: { en: 'Card backs', 'zh-Hant': '牌背' }, choices: [
+        { id: 'blue', name: { en: 'Blue', 'zh-Hant': '藍色' }, swatch: '#2c4f9e repeating-linear-gradient(45deg, rgba(255,255,255,.2) 0 6px, transparent 0 12px)' },
+        { id: 'red', name: { en: 'Red', 'zh-Hant': '紅色' }, swatch: '#a92539 repeating-linear-gradient(45deg, rgba(255,255,255,.2) 0 6px, transparent 0 12px)' },
+        { id: 'green', name: { en: 'Green', 'zh-Hant': '綠色' }, swatch: '#1d7046 repeating-linear-gradient(45deg, rgba(255,255,255,.2) 0 6px, transparent 0 12px)' },
+        { id: 'gold', name: { en: 'Black and gold', 'zh-Hant': '黑金色' }, swatch: '#23232b repeating-linear-gradient(45deg, rgba(255,204,92,.5) 0 6px, transparent 0 12px)' }] },
+    ] });
+  }
+
   // ---------- sound (WebAudio, no files) ----------
   let actx = null, muted = store.get('muted') === '1';
   function audio() {
@@ -164,6 +181,8 @@
   const hideModal = () => $('#modal').classList.add('hidden');
   const modalOpen = () => !$('#modal').classList.contains('hidden');
   const info = (title, body) => showModal(title, body, [[t('ok'), null, true]], { left: true, dismiss: true });
+  // A button with data-looks opens the picker.
+  document.addEventListener('click', e => { if (e.target.closest('[data-looks]') && window.Looks) info(t('look'), Looks.panel()); });
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && modalOpen() && modalDismiss) hideModal(); });
   // Ask before something that throws the current game away.
   const confirm = (title, body, yes, fn) => showModal(title, `<p>${body}</p>`, [[t('cancel'), null], [yes, fn, true]]);

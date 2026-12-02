@@ -19,14 +19,14 @@
   // Text every domino game uses (tile names too); each game passes its own STRINGS to i18n(), which win over these.
   const COMMON = {
     en: {
-      lang: '中文', ok: 'OK', cancel: 'Cancel', menu: 'Menu', rules: 'How to play', newGame: 'New game',
+      lang: '中文', look: 'Look', ok: 'OK', cancel: 'Cancel', menu: 'Menu', rules: 'How to play', newGame: 'New game',
       allGames: 'All domino games',
       tiles: ['Heaven', 'Earth', 'Man', 'Goose', 'Plum', 'Long', 'Bench', 'Axe', 'Screen', 'Leg 7', 'Hammer',
         '9', '9', '8', '8', '7', '7', 'Big 6', '5', '5', 'Small 3'], you: 'You', next: 'Next deal', playAgain: 'Play again',
       pool: ['Ming', 'Fong', 'Keung', 'Chun', 'Wah', 'Ling', 'Kit', 'Mei', 'Fai', 'Sze', 'Wai', 'Yan', 'Ho', 'Kei', 'Shan', 'Lun'],
     },
     'zh-Hant': {
-      lang: 'EN', ok: '知道了', cancel: '取消', menu: '主選單', rules: '玩法', newGame: '新遊戲',
+      lang: 'EN', look: '外觀', ok: '知道了', cancel: '取消', menu: '主選單', rules: '玩法', newGame: '新遊戲',
       allGames: '所有骨牌遊戲',
       tiles: ['天', '地', '人', '和', '梅', '長三', '板凳', '斧頭', '紅頭', '高腳', '伶冧', '九', '九', '八', '八', '七', '七', '二四', '五', '五', '丁三'], you: '你', next: '下一局', playAgain: '再玩一次',
       pool: ['阿明', '阿芳', '阿強', '阿珍', '阿華', '阿玲', '阿傑', '阿美', '阿輝', '阿詩', '阿偉', '阿欣', '阿豪', '阿琪', '阿珊', '阿倫'],
@@ -75,19 +75,24 @@
     4: [[29, 29], [71, 29], [29, 71], [71, 71]], 5: [[27, 27], [73, 27], [50, 50], [27, 73], [73, 73]],
     6: [[29, 22], [71, 22], [29, 50], [71, 50], [29, 78], [71, 78]],
   };
-  function faceSVG(k) {
+  // ivory: the light tiles' look (Looks 'tile'), with black and red pips.
+  function faceSVG(k, ivory = false) {
     const [a, b] = D.KINDS[k];
-    let g = '<rect x="2" y="2" width="96" height="196" rx="13" fill="#1d1c22"/><rect x="2" y="2" width="96" height="98" rx="13" fill="#26252c"/>' +
-      '<line x1="14" y1="100" x2="86" y2="100" stroke="#55535e" stroke-width="2"/>';
+    const [bg, top, line, pip] = ivory ? ['#f6f0de', '#fbf7ea', '#c9bfa6', '#1d1c22'] : ['#1d1c22', '#26252c', '#55535e', '#f4f1e8'];
+    let g = `<rect x="2" y="2" width="96" height="196" rx="13" fill="${bg}"/><rect x="2" y="2" width="96" height="98" rx="13" fill="${top}"/>` +
+      `<line x1="14" y1="100" x2="86" y2="100" stroke="${line}" stroke-width="2"/>`;
     [a, b].forEach((n, i) => {
-      const col = n === 1 || n === 4 ? '#ff4a4a' : '#f4f1e8', r = n === 1 ? 15 : 9.5;
+      const col = n === 1 || n === 4 ? (ivory ? '#d22a2a' : '#ff4a4a') : pip, r = n === 1 ? 15 : 9.5;
       for (const [x, y] of PIPS[n]) g += `<circle cx="${x}" cy="${y + i * 100}" r="${r}" fill="${col}"/>`;
     });
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 200">${g}</svg>`;
   }
   (function injectFaces() {
     let css = '';
-    for (let k = 0; k < 21; k++) css += `.k${k}{background-image:url("data:image/svg+xml,${encodeURIComponent(faceSVG(k))}")}\n`;
+    for (let k = 0; k < 21; k++) {
+      css += `.k${k}{background-image:url("data:image/svg+xml,${encodeURIComponent(faceSVG(k))}")}\n`;
+      css += `html[data-tile="ivory"] .k${k}{background-image:url("data:image/svg+xml,${encodeURIComponent(faceSVG(k, true))}")}\n`;
+    }
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   })();
   // A tile's HTML: a face (0..31) or a back (null). tileName: its name; namedH: the tile with its name under it
@@ -96,6 +101,25 @@
   const tileName = tile => t('tiles')[D.kind(tile)];
   const namedH = (tile, cls = '') =>
     `<span class="ht ${cls}" data-t="${tile}">${tileH(tile)}<span class="nm ${D.civ(tile) ? 'c' : 'm'}">${tileName(tile)}</span></span>`;
+
+  // ---------- looks (../../looks.js): the table, the tiles and their backs ----------
+  if (window.Looks) {
+    Looks.setup({ key: 'dominoes-look', options: [
+      { id: 'table', name: { en: 'Table', 'zh-Hant': '枱面' }, choices: [
+        { id: 'teal', name: { en: 'Teal', 'zh-Hant': '藍綠色' }, swatch: 'radial-gradient(circle at 50% 35%, #2a6a7a, #1a4a5a 55%, #0d2a35)' },
+        { id: 'green', name: { en: 'Green felt', 'zh-Hant': '綠色枱布' }, swatch: 'radial-gradient(circle at 50% 35%, #1d7a5a, #135740 55%, #0a3527)' },
+        { id: 'wine', name: { en: 'Wine red', 'zh-Hant': '酒紅色' }, swatch: 'radial-gradient(circle at 50% 35%, #943250, #651d35 55%, #360d1b)' },
+        { id: 'wood', name: { en: 'Wood', 'zh-Hant': '木紋色' }, swatch: 'radial-gradient(circle at 50% 35%, #93633a, #654226 55%, #352211)' },
+        { id: 'charcoal', name: { en: 'Charcoal', 'zh-Hant': '炭灰色' }, swatch: 'radial-gradient(circle at 50% 35%, #50565f, #32363c 55%, #18191c)' }] },
+      { id: 'tile', name: { en: 'Tiles', 'zh-Hant': '骨牌' }, choices: [
+        { id: 'black', name: { en: 'Black', 'zh-Hant': '黑色' }, swatch: 'radial-gradient(circle at 30% 50%, #f4f1e8 0 12%, transparent 13%), radial-gradient(circle at 70% 50%, #ff4a4a 0 12%, transparent 13%), #1d1c22' },
+        { id: 'ivory', name: { en: 'Ivory', 'zh-Hant': '象牙色' }, swatch: 'radial-gradient(circle at 30% 50%, #1d1c22 0 12%, transparent 13%), radial-gradient(circle at 70% 50%, #d22a2a 0 12%, transparent 13%), #f6f0de' }] },
+      { id: 'back', name: { en: 'Tile backs', 'zh-Hant': '牌背' }, choices: [
+        { id: 'red', name: { en: 'Red', 'zh-Hant': '紅色' }, swatch: '#8a2a22 repeating-linear-gradient(45deg, rgba(255,255,255,.2) 0 6px, transparent 0 12px)' },
+        { id: 'blue', name: { en: 'Blue', 'zh-Hant': '藍色' }, swatch: '#2b5596 repeating-linear-gradient(45deg, rgba(255,255,255,.2) 0 6px, transparent 0 12px)' },
+        { id: 'green', name: { en: 'Green', 'zh-Hant': '綠色' }, swatch: '#1f7048 repeating-linear-gradient(45deg, rgba(255,255,255,.2) 0 6px, transparent 0 12px)' }] },
+    ] });
+  }
 
   // ---------- sound (WebAudio, no files) ----------
   let actx = null, muted = store.get('muted') === '1';
@@ -157,6 +181,8 @@
   const hideModal = () => $('#modal').classList.add('hidden');
   const modalOpen = () => !$('#modal').classList.contains('hidden');
   const info = (title, body) => showModal(title, body, [[t('ok'), null, true]], { left: true, dismiss: true });
+  // A button with data-looks opens the picker.
+  document.addEventListener('click', e => { if (e.target.closest('[data-looks]') && window.Looks) info(t('look'), Looks.panel()); });
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && modalOpen() && modalDismiss) hideModal(); });
   // Ask before something that throws the current game away.
   const confirm = (title, body, yes, fn) => showModal(title, `<p>${body}</p>`, [[t('cancel'), null], [yes, fn, true]]);
