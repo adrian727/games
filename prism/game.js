@@ -138,9 +138,18 @@ const store = (() => {
 // ---------- sound (synthesized, no assets) ----------
 const sfx = (() => {
   let ac = null, muted = localStorage.getItem('prismdrop-mute') === '1';
+  function audio() {
+    if (muted) return null;
+    try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; }
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    return ac;
+  }
+  // iPhone/iPad leave the context 'interrupted', or silently dead, after an app switch: drop it when the
+  // page hides and start (or resume) one on the next tap, since iOS only lets a tap start sound.
+  document.addEventListener('visibilitychange', () => { if (document.hidden && ac) { ac.close().catch(() => {}); ac = null; } });
+  ['pointerup', 'touchend', 'keydown'].forEach(t => addEventListener(t, () => audio(), true));
   function tone(f, d, type = 'sine', vol = 0.12, slide = 0, delay = 0) {
-    if (muted) return;
-    try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
+    if (!audio()) return;
     const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t);
     if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + d);

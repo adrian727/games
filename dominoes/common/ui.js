@@ -131,9 +131,13 @@
   function audio() {
     if (muted) return null;
     if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } }
-    if (actx.state === 'suspended') actx.resume();
+    if (actx.state !== 'running') actx.resume().catch(() => {});
     return actx;
   }
+  // iPhone/iPad leave the context 'interrupted', or silently dead, after an app switch: drop it when the
+  // page hides and start (or resume) one on the next tap, since iOS only lets a tap start sound.
+  document.addEventListener('visibilitychange', () => { if (document.hidden && actx) { actx.close().catch(() => {}); actx = null; } });
+  ['pointerup', 'touchend', 'keydown'].forEach(t => addEventListener(t, () => audio(), true));
   function tone(freq, dur, type = 'sine', vol = 0.1, when = 0) {
     const a = audio(); if (!a) return;
     const t0 = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
