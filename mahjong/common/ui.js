@@ -73,13 +73,14 @@
     3: [[15, 16, 8.5, BLUE], [30, 40, 8.5, RED], [45, 64, 8.5, GREEN]],
     4: grid([18, 42], [22, 58], 9.5, [BLUE, GREEN]),
     5: [[16, 17, 8.5, BLUE], [44, 17, 8.5, GREEN], [30, 40, 8.5, RED], [16, 63, 8.5, GREEN], [44, 63, 8.5, BLUE]],
-    6: grid([18, 42], [14, 40, 66], 8.5, [GREEN, RED, RED]),
+    6: grid([18, 42], [15, 46, 67], 8.5, [GREEN, RED, RED]), // the green pair apart, the red four together
     7: [[14, 11, 7, GREEN], [30, 21, 7, GREEN], [46, 31, 7, GREEN]].concat(grid([18, 42], [51, 69], 7.5, RED)),
     8: grid([18, 42], [11, 30, 50, 69], 7.6, BLUE),
     9: grid([13, 30, 47], [15, 40, 65], 7.6, [BLUE, RED, GREEN]),
   };
-  const stick = ([x, y, h, col]) => {
+  const stick = ([x, y, h, col, tilt]) => {
     const dark = col === RED ? '#861a1f' : '#0b5530';
+    if (tilt) return `<g transform="rotate(${tilt} ${x} ${y})">${stick([x, y, h, col])}</g>`;
     return `<rect x="${x - 3.6}" y="${y - h / 2}" width="7.2" height="${h}" rx="3.6" fill="${col}"/>` +
       `<rect x="${x - 4.4}" y="${y - 1.1}" width="8.8" height="2.2" rx="1.1" fill="${dark}"/>` +
       `<rect x="${x - 1}" y="${y - h / 2 + 2}" width="2" height="${h - 4}" rx="1" fill="#fbf7ea" opacity=".35"/>`;
@@ -92,7 +93,9 @@
     5: sticks([15, 45], [22, 58], 24, GREEN).concat([[30, 40, 24, RED]]),
     6: sticks([15, 30, 45], [23, 57], 26, GREEN),
     7: [[30, 13, 20, RED]].concat(sticks([15, 30, 45], [40, 66], 21, GREEN)),
-    8: sticks([12, 24, 36, 48], [23, 57], 26, GREEN),
+    // 8: an M over a W, the outer sticks upright and the inner ones leaning together, as on real tiles.
+    8: [[11, 23, 26, GREEN], [24, 23, 26, GREEN, 22], [36, 23, 26, GREEN, -22], [49, 23, 26, GREEN],
+      [11, 57, 26, GREEN], [24, 57, 26, GREEN, -22], [36, 57, 26, GREEN, 22], [49, 57, 26, GREEN]],
     9: sticks([15, 30, 45], [14, 40, 66], 21, (i, j) => (j === 1 ? RED : GREEN)),
   };
   function faceSVG(k) {
