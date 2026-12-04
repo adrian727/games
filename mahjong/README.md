@@ -24,7 +24,8 @@ the page opens.
   (`needStd`, `needPung`, `needOrphans`, `needPairs`). No DOM.
 - `ui.js` (`MahjongUI`): tile faces (SVG drawn at load, no image files; `.k0`…`.k41`, `faceSVG`), text
   (`i18n`, `t`), `localStorage` (every key starts with `mahjong-`), sound (WebAudio, no files), the modal
-  and the stacked or side layout.
+  (`showModal`; `dismiss`: a tap outside or Esc closes it), the hand's log box (`showLog`, with `inEnglish`,
+  `htmlToText` and `tileText` to write it) and the stacked or side layout.
 - `table.js` (`MahjongTable.start(cfg)`): the page of the three four-player games: menu, table, your
   input (including riichi and discards you may not make), the computer players' timing, saving at every
   phase (Continue on the menu), hints, and the end-of-hand and end-of-game boxes. Each game's `game.js`
@@ -161,6 +162,15 @@ with how many are still out), why a complete hand or a claimable tile can't win 
 3 faan; Riichi: no yaku, or furiten), and what a claim would cost (the concealed hand's faan or tai; in
 Riichi, riichi, or every yaku the hand could still make). `table.js` builds the line; each game's
 `game.js` gives `help.judge` (could this hand win, and why not) and `help.claimWarn`.
+
+## The hand's log (📝)
+
+The end-of-hand box has 📝: the hand as English text to copy into an AI chat and ask how you could have
+played better. `table.js` writes it as the hand goes (`G.log`, kept in the save): the seats, winds and
+scores, your starting hand, every discard, claim, kong, flower and riichi, and at each of your decisions
+your hand, what you could do, what 💡 would have done and what you chose (lines starting `>`). At the
+end it adds the result box as text and everyone's tiles and discards. Tiles are written `1m`-`9m`,
+`1p`-`9p`, `1s`-`9s`, then winds and dragons by name.
 
 ## Look
 

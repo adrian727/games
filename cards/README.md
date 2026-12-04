@@ -22,7 +22,8 @@ Chinese. `index.html` lists them; each game is a folder:
 - `ui.js` (`CardUI`): card faces (SVG drawn at load, no image files; `cardH(c)`),
   text (`i18n`, `t`; the language choice is shared by all the games),
   `localStorage` (every key starts with `cards-`), sound (WebAudio, no files),
-  the modal, and `layout(fit)`, which picks the top bar above the board or
+  the modal (`showModal`; `dismiss`: a tap outside or Esc closes it), the deal's
+  log box (`showLog`, see below), and `layout(fit)`, which picks the top bar above the board or
   beside it (`#game.side`), whichever makes the cards bigger.
 - `cards.css`: the root font size, cards, buttons, top bar, side layout, menus
   and the modal.
@@ -84,6 +85,15 @@ keeping the one that does best; **easy** ones use the quick player alone
 **Solitaire.** Klondike. Tap a card to send it where it fits (a foundation
 first), or drag it. Undo, auto-finish once every card is face up, and a
 message when nothing can move.
+
+## The deal's log (📝)
+
+Big Two, 十三張 and Bridge put 📝 on the end-of-deal screen: the deal as English text, with Copy, to
+paste into an AI chat and ask how you could have played better. Big Two writes it as the deal goes
+(`G.log` and everyone's starting cards in `G.start`, kept in the save), with your turns marked `>`
+beside what 💡 would have played. 十三張 builds it from the showdown: everyone's rows, how each row
+compared with yours, and what "Arrange for me" would have scored against the same hands. Bridge builds
+it from the saved deal: all four hands, the auction, every trick and the score.
 
 ## Saving
 

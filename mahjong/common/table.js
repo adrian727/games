@@ -334,6 +334,75 @@
       el.innerHTML = hints ? tipHTML().replace('<span class="tipLine">', '<span class="tipLine">💡 ') : '';
     }
 
+    // ---------- the hand's log (📝) ----------
+    // G.log: what happened this hand as lines of English text, kept in the save. Your own choices are marked
+    // with ">" and show your hand, what you could do and what 💡 would have done. Shown after the hand.
+    const T = U.tileText, logName = s => (s === 0 ? 'You' : U.en('pool')[((G && G.names) || [0, 1, 2])[s - 1]]);
+    const WINDS = ['East', 'South', 'West', 'North'], WHERE = ['', 'on your right', 'across', 'on your left'];
+    function handText(tiles) {
+      const ks = tiles.slice().sort((a, b) => a - b), out = [];
+      for (let su = 0; su < 3; su++) { const n = ks.filter(k => Math.floor(k / 9) === su && k < 27).map(k => k % 9 + 1); if (n.length) out.push(n.join('') + 'mps'[su]); }
+      return out.concat(ks.filter(k => k >= 27).map(T)).join(' ');
+    }
+    const meldText = m => `${m.concealed ? 'concealed ' : ''}${m.type} ${L.meldTiles(m).map(T).join(' ')}`;
+    function myState() {
+      const melds = G.melds[0].length ? ` | melds: ${G.melds[0].map(meldText).join(', ')}` : '';
+      return `hand: ${handText(G.hands[0])}${melds}`;
+    }
+    const log = line => { if (G) (G.log = G.log || []).push(line); };
+    function choiceText(c) {
+      if (!c) return 'pass';
+      if (c.type === 'discard') return `discard ${T(c.tile)}`;
+      if (c.type === 'riichi') return `riichi, discarding ${T(c.tile)}`;
+      if (c.type === 'kong') return `kong ${T(c.tile)}`;
+      if (c.type === 'chow') return `chow ${T(c.start)} ${T(c.start + 1)} ${T(c.start + 2)}`;
+      return c.type;
+    }
+    function claimOpts(o) {
+      return [o.win && 'win', o.pung && 'pung', o.kong && 'kong', ...(o.chows || []).map(st => `chow ${T(st)}${T(st + 1)}${T(st + 2)}`)].filter(Boolean).join(', ');
+    }
+    function logStart() {
+      const rw = WINDS[Math.min(G.round, G.rounds - 1)];
+      G.log = [
+        `${U.en('title')}: ${rw} round, hand ${G.handNo}. You are seat 0; play goes 0 → 1 → 2 → 3.`,
+        'Tiles: 1m-9m characters, 1p-9p dots, 1s-9s bamboo; East South West North; Red Green White dragons.',
+        ...[0, 1, 2, 3].map(s => `Seat ${s}: ${logName(s)}${s ? ' (' + WHERE[s] + ')' : ''}, ${WINDS[L.seatWind(G, s)]} wind${L.seatWind(G, s) === 0 ? ' (dealer)' : ''}, score ${G.scores[s]}`),
+      ];
+      if (L.indicators) log(`Dora indicator: ${L.indicators(G).map(T).join(' ')} (so the dora is ${L.doraList(G).map(T).join(' ')})${G.repeat ? `, ${G.repeat} repeat (honba)` : ''}${G.sticks ? `, ${G.sticks} riichi stick(s) on the table` : ''}`);
+      else if (cfg.info) log(U.htmlToText(U.inEnglish(() => cfg.info(G))));
+      log(`Your starting ${myState()}`);
+      log('');
+    }
+    function logEvent(name, d) {
+      if (!G) return;
+      const who = d && logName(d.seat), v = verb => (d.seat === 0 ? verb : verb + 's'); // "You discard", "Ming discards"
+      const whose = s => (s === 0 ? 'your' : logName(s) + '’s');
+      switch (name) {
+        case 'deal': logStart(); break;
+        case 'flower': log(`${who} ${v('show')} a flower: ${T(d.tile)}`); break;
+        case 'draw': if (d.seat === 0) log(`You draw ${T(d.tile)}`); break;
+        case 'discard': log(`${who} ${v('discard')} ${T(d.tile)}`); break;
+        case 'riichi': log(`${who} ${v('declare')} riichi`); break;
+        case 'claim': log(`${who} ${v('claim')} ${T(d.tile)} from ${logName(d.from)}: ${meldText(G.melds[d.seat][G.melds[d.seat].length - 1])}`); break;
+        case 'kong': log(`${who} ${v('declare')} ${d.concealed ? 'a concealed kong' : 'an added kong'} of ${T(d.tile)}` +
+          (L.indicators ? ` (dora indicators now: ${L.indicators(G).map(T).join(' ')})` : '')); break;
+        case 'win': log(`${who} ${v('win')}${d.selfDraw ? ' (self-drawn)' : ` on ${whose(d.from)} discard`}`); break;
+        case 'exhausted': log('The wall is used up: no winner.'); break;
+      }
+    }
+    function logEnd() {
+      const r = G.result, lines = ['', 'RESULT'];
+      lines.push(...U.htmlToText(U.inEnglish(() => resultBody(r, logName, true))).split('\n'));
+      lines.push(...[0, 1, 2, 3].map(s => `${logName(s)}: ${r.pay[s] > 0 ? '+' : ''}${r.pay[s]} this hand, total ${G.scores[s]}`));
+      lines.push('', 'Everyone’s tiles at the end:');
+      for (let s = 0; s < 4; s++) {
+        const m = G.melds[s].length ? ` | melds: ${G.melds[s].map(meldText).join(', ')}` : '';
+        const f = G.flowers[s].length ? ` | flowers: ${G.flowers[s].map(T).join(' ')}` : '';
+        lines.push(`${logName(s)}: ${handText(G.hands[s])}${m}${f} | discards: ${G.ponds[s].map(T).join(' ')}`);
+      }
+      return (G.log || ['(This hand was started before logs were kept.)']).concat(lines).join('\n');
+    }
+
     // ---------- asking you ----------
     function ask(kind, data) {
       return new Promise((resolve, reject) => {
@@ -345,6 +414,7 @@
     const io = {
       rand: Math.random,
       async event(name, d) {
+        logEvent(name, d);
         render();
         switch (name) {
           case 'deal': await wait(500); break;
@@ -362,7 +432,10 @@
         if (s === 0) {
           // After riichi there is nothing to choose unless you can win or kong: the drawn tile goes out.
           if (opts.locked && !opts.win && !opts.kongs.length) { render(); await wait(700); return { type: 'discard', tile: G.drawn }; }
-          return ask('act', { opts, hint: L.cpuAct(G, 0, opts, 'normal') });
+          const hint = L.cpuAct(G, 0, opts, 'normal'), can = [opts.win && 'win', ...opts.kongs.map(k => `kong ${T(k.tile)}`)].filter(Boolean);
+          const before = myState(), c = await ask('act', { opts, hint });
+          log(`> Your turn. ${before}${can.length ? ` | you could also: ${can.join(', ')}` : ''} | 💡 suggested: ${choiceText(hint)} | you chose: ${choiceText(c)}`);
+          return c;
         }
         await wait(CPU_MS);
         return L.cpuAct(G, s, opts, G.level);
@@ -371,7 +444,9 @@
         const ch = opts.map((o, s) => (o && s ? L.cpuClaim(G, s, o, G.level) : null));
         if (opts[0]) {
           SFX.turn();
-          ch[0] = await ask('claim', { opts: opts[0], from, tile, rob, hint: L.cpuClaim(G, 0, opts[0], 'normal') });
+          const hint = L.cpuClaim(G, 0, opts[0], 'normal'), before = myState();
+          ch[0] = await ask('claim', { opts: opts[0], from, tile, rob, hint });
+          log(`> ${logName(from)}${rob ? ' adds to a kong' : ' discards'} ${T(tile)}. ${before} | you could: ${claimOpts(opts[0])} | 💡 suggested: ${choiceText(hint)} | you chose: ${choiceText(ch[0])}`);
         }
         return ch;
       },
@@ -431,24 +506,31 @@
         G.melds[w].map(m => `<span class="grp">${meldH(m).replace(/^<span class="meld">|<\/span>$/g, '')}</span>`).join('') +
         (G.flowers[w].length ? `<span class="grp flowers">${G.flowers[w].map(k => tileH(k)).join('')}</span>` : '') + '</div>';
     }
-    function scoresH(pay) {
-      return '<div class="scores">' + [0, 1, 2, 3].map(s => `<div class="${s === 0 ? 'me' : ''}"><small>${nameOf(s)}</small><b>${fmt(G.scores[s])}</b>` +
+    function scoresH(pay, name = nameOf) {
+      return '<div class="scores">' + [0, 1, 2, 3].map(s => `<div class="${s === 0 ? 'me' : ''}"><small>${name(s)}</small><b>${fmt(G.scores[s])}</b>` +
         (pay ? `<span class="d ${U.sign(pay[s])}">${pay[s] ? fmtDelta(pay[s]) : '·'}</span>` : '') + '</div>').join('') + '</div>';
+    }
+    // The box's title and body; the log passes its own names (in English).
+    function resultBody(r, name = nameOf, plain = false) {
+      let title, body = '';
+      if (r.draw) { title = t('drawTitle'); body = cfg.drawBody ? cfg.drawBody(G, r, { nameOf: name }) : `<p>${t('drawBody')}</p>`; }
+      else {
+        const w = r.winner;
+        title = w === 0 ? t('youWin') : t('winsTitle', { name: name(w) });
+        const how = r.selfDraw ? t('selfDrawn') : r.robKong ? t('robLine', { name: name(r.from) }) : t('fromLine', { name: name(r.from) });
+        body += `<p>${how}</p>` + winHandH(r) + cfg.scoreDetail(G, r, { nameOf: name });
+      }
+      return `<h2>${title}</h2>` + body + (plain ? '' : scoresH(r.pay, name));
     }
     function showResult() {
       const r = G.result;
+      if (r.draw || r.winner !== 0) SFX.lose();
       return new Promise(resolve => {
-        let title, body = '';
-        if (r.draw) { title = t('drawTitle'); body = cfg.drawBody ? cfg.drawBody(G, r, { nameOf }) : `<p>${t('drawBody')}</p>`; SFX.lose(); }
-        else {
-          const w = r.winner;
-          title = w === 0 ? t('youWin') : t('winsTitle', { name: nameOf(w) });
-          if (w !== 0) SFX.lose();
-          const how = r.selfDraw ? t('selfDrawn') : r.robKong ? t('robLine', { name: nameOf(r.from) }) : t('fromLine', { name: nameOf(r.from) });
-          body += `<p>${how}</p>` + winHandH(r) + cfg.scoreDetail(G, r, { nameOf });
-        }
-        body += scoresH(r.pay);
-        showModal(title, body, [[t('next'), resolve, true]], { wide: true });
+        const open = () => {
+          const html = resultBody(r), title = html.match(/^<h2>(.*?)<\/h2>/)[1];
+          showModal(title, html.replace(/^<h2>.*?<\/h2>/, ''), [[t('log'), () => U.showLog(logEnd(), open)], [t('next'), resolve, true]], { wide: true });
+        };
+        open();
       });
     }
     function gameOver() {

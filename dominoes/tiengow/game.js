@@ -246,6 +246,36 @@ function showHelp() {
   el.innerHTML = help ? tipHTML().replace('<span class="tipLine">', '<span class="tipLine">💡 ') : '';
 }
 
+// ---------- the deal's log (📝) ----------
+// G.log: what happened this deal as lines of English text, kept in the save; your own turns (marked ">")
+// show your hand and what 💡 would have done. G.start: everyone's 8 tiles, shown at the end.
+const logName = s => (s === 0 ? 'You' : U.en('pool')[G.names[s - 1]]);
+const tilesText = ts => ts.slice().sort((a, b) => D.order(a) - D.order(b)).map(U.tileText).join(', ');
+const moveText = m => (m.up ? `plays ${tilesText(m.tiles)} (${U.en('types')[T.classify(m.tiles).type]})` : `discards ${m.tiles.length} face down: ${tilesText(m.tiles)}`);
+function logStart() {
+  G.start = G.hands.map(h => h.slice());
+  G.log = [`${U.en('title')}, deal ${G.dealNo}. Seats play in order 0 → 1 → 2 → 3 (seat 0 is you). Banker: ${logName(G.banker)}.`,
+    'Tiles are written as name [top-bottom pips]; Civil tiles rank Heaven (high) … Small 3, then military.',
+    ...[0, 1, 2, 3].map(s => `Seat ${s}: ${logName(s)}, score ${G.scores[s]}`),
+    `Your tiles: ${tilesText(G.hands[0])}`, ''];
+}
+const bare = m => m.replace(/^plays|^discards/, w => w.slice(0, -1)); // "plays X" → "play X"
+function logMove(s, move, hint) {
+  if (!G.log) return;
+  const tr = G.trick, lead = tr ? '' : ' (leads)';
+  const beat = tr ? ` | best so far: ${logName(tr.best)} with ${tilesText(tr.plays.find(x => x.s === tr.best).tiles)}` : '';
+  if (s === 0) G.log.push(`> Your turn${lead}. Hand: ${tilesText(G.hands[0])}${beat} | tiles won so far: ${G.won[0]} | 💡 suggested: ${bare(moveText(hint))} | you chose: ${bare(moveText(move))}`);
+  else G.log.push(`${logName(s)}${lead} ${moveText(move)}`);
+}
+function logText() {
+  const r = G.result, out = (G.log || ['(This deal was started before logs were kept.)']).slice();
+  out.push('', `RESULT: ${logName(r.winner)} won the last trick and the deal.`);
+  for (let s = 0; s < 4; s++) out.push(`${logName(s)}${s === r.banker ? ' (banker)' : ''}: won ${r.won[s]} tiles, ${r.pay[s] > 0 ? '+' : ''}${r.pay[s]} this deal, total ${G.scores[s]}`);
+  if (r.zun >= 0) out.push(`${logName(r.zun)} led the Supreme pair and was paid for it.`);
+  if (G.start) { out.push('', 'Everyone’s starting tiles:'); for (let s = 0; s < 4; s++) out.push(`${logName(s)}: ${tilesText(G.start[s])}`); }
+  return out.join('\n');
+}
+
 // ---------- the game loop ----------
 async function loop() {
   const my = ++token;
@@ -257,15 +287,18 @@ async function loop() {
       if (help) hintMove = T.cpuMove(G, 0, 'normal');
       move = await new Promise(res => { waiting = res; render(); });
       waiting = null;
+      if (my === token) logMove(0, move, hintMove || T.cpuMove(G, 0, 'normal')); // G hasn't changed yet
     } else {
       await U.wait(CPU_MS);
       if (my !== token) return;
       move = T.cpuMove(G, G.turn, G.level);
+      logMove(G.turn, move);
     }
     if (my !== token) return;
     const r = T.play(G, move);
     selected.clear(); hintMove = null;
     if (move.up) SFX.tile(); else SFX.pass();
+    if (r !== 'play' && G.log) G.log.push(`  → ${G.lastTrick.win === 0 ? 'You win' : logName(G.lastTrick.win) + ' wins'} the trick (${G.lastTrick.n} tile${G.lastTrick.n > 1 ? 's' : ''})`);
     if (r !== 'play') {
       showLast = true; render();
       await U.wait(TRICK_MS);
@@ -275,9 +308,9 @@ async function loop() {
   }
   if (my === token && G.phase === 'done') { save(); render(); showResult(); }
 }
-function showResult() {
+function showResult(quiet) {
   const r = G.result, w = r.winner;
-  (w === 0 ? SFX.win : SFX.lose)();
+  if (quiet !== true) (w === 0 ? SFX.win : SFX.lose)();
   const bk = s => (s === r.banker ? `<span class="bk">${t('bk')}</span>` : '');
   const rows = [0, 1, 2, 3].map(s => `<tr class="${s === 0 ? 'me' : ''}"><td>${nameOf(s)}${bk(s)}</td><td class="n">${r.won[s]}</td>` +
     `<td class="n ${sign(r.pay[s])}">${signed(r.pay[s])}</td><td class="n">${signed(G.scores[s])}</td></tr>`).join('');
@@ -286,17 +319,18 @@ function showResult() {
   if (r.zunJie) notes += `<p>${t('zunJie')}</p>`;
   if (r.zun >= 0) notes += `<p>${t('hezun', { name: nameOf(r.zun) })}</p>`;
   const body = `${notes}<table class="tbl res"><tr><th>${t('colPlayer')}</th><th>${t('colWon')}</th><th>${t('colDeal')}</th><th>${t('colTotal')}</th></tr>${rows}</table>`;
-  U.showModal(w === 0 ? t('youWin') : t('winsTitle', { name: nameOf(w) }), body, [[t('next'), nextDeal, true]]);
+  U.showModal(w === 0 ? t('youWin') : t('winsTitle', { name: nameOf(w) }), body,
+    [[t('log'), () => U.showLog(logText(), () => showResult(true))], [t('next'), nextDeal, true]]);
 }
 function nextDeal() {
-  T.newDeal(G);
+  T.newDeal(G); logStart();
   selected.clear(); hintMove = null; SFX.deal();
   loop();
 }
 function newGame(level) {
   token++; waiting = null; showLast = false;
   G = T.newDeal({});
-  G.names = U.pickNames(); G.level = level;
+  G.names = U.pickNames(); G.level = level; logStart();
   store.set('tiengow-level', level);
   selected.clear(); hintMove = null; SFX.deal();
   loop();
@@ -342,7 +376,7 @@ const saved = store.json(SAVE);
 const Q = new URLSearchParams(location.search);
 if (Q.has('debug') && Q.get('deal')) {
   // ?debug&deal=N: a seeded deal; &auto=N lets the computer make your first N moves (for screenshots).
-  G = T.newDeal({}, D.rng(+Q.get('deal'))); G.names = [0, 1, 2]; G.level = 'normal';
+  G = T.newDeal({}, D.rng(+Q.get('deal'))); G.names = [0, 1, 2]; G.level = 'normal'; logStart();
   let auto = +Q.get('auto') || 0;
   while (G.phase === 'play' && (G.turn !== 0 || auto-- > 0)) T.play(G, T.cpuMove(G, G.turn, 'normal'));
   window.TG = { get G() { return G; }, T, render };
@@ -353,6 +387,6 @@ if (Q.has('debug') && Q.get('deal')) {
   pickLayout();
   if (G.phase === 'done') { render(); showResult(); } else loop();
 } else {
-  G = T.newDeal({}); G.names = U.pickNames(); G.level = store.get('tiengow-level') === 'easy' ? 'easy' : 'normal';
+  G = T.newDeal({}); G.names = U.pickNames(); G.level = store.get('tiengow-level') === 'easy' ? 'easy' : 'normal'; logStart();
   pickLayout(); loop();
 }

@@ -199,7 +199,7 @@ if (window.Looks) Looks.setup({ key: 'prismdrop-look', options: [
       { id: 'forest', name: { en: 'Forest', 'zh-Hant': '森林' }, swatch: 'radial-gradient(circle at 50% 0%, #2f6a3e, #163a22 55%, #0a1d10)' }] },
 ], onChange: id => { if (id === 'gems') sprites.clear(); } });
 const gemStyle = () => (window.Looks && Looks.get('gems')) || 'jewel';
-document.addEventListener('click', e => { if (e.target.closest('[data-looks]')) modal(t('look'), Looks.panel(), [[t('ok2'), hideModal, true]]); });
+document.addEventListener('click', e => { if (e.target.closest('[data-looks]')) modal(t('look'), Looks.panel(), [[t('ok2'), hideModal, true]], true); });
 
 function rrect(x, X, Y, W, H, R) {
   x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R);
@@ -959,8 +959,10 @@ function banner(text, ms = 900) {
   clearTimeout(bannerTimer);
   return new Promise(res => { bannerTimer = setTimeout(() => { el.classList.remove('show'); res(); }, ms); });
 }
-function modal(title, html, actions) {
+// dismiss: a tap outside the box closes it (info boxes).
+function modal(title, html, actions, dismiss = false) {
   const m = $('#modal');
+  m.dataset.dismiss = dismiss ? '1' : '';
   m.querySelector('h2').textContent = title;
   m.querySelector('.body').innerHTML = html;
   const box = m.querySelector('.actions'); box.innerHTML = '';
@@ -972,6 +974,7 @@ function modal(title, html, actions) {
   m.classList.remove('hidden');
 }
 function hideModal() { $('#modal').classList.add('hidden'); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && e.target.dataset.dismiss) hideModal(); });
 
 // Size the board canvas to fill #boardWrap (the space the layout leaves it). Returns its size.
 let boardSize = 0;

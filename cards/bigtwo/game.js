@@ -122,6 +122,33 @@ function renderControls() {
   $('#msg').textContent = msg;
 }
 
+// ---------- the deal's log (📝) ----------
+// G.log: what happened this deal as lines of English text, kept in the save; your own turns (marked ">")
+// show your hand and what 💡 would have played. G.start: everyone's 13 cards, shown at the end.
+const logName = s => (s === 0 ? 'You' : U.en('pool')[G.names[s - 1]]);
+const cardsText = cs => cs.slice().sort(B.byPower).map(D.label).join(' ');
+const moveText = m => (m.type === 'pass' ? 'pass' : `${cardsText(m.cards)} (${U.en('types')[B.classify(m.cards).type]})`);
+function logStart() {
+  G.start = G.hands.map(h => h.slice());
+  G.log = [`${U.en('title')}, deal ${G.dealNo || 1}. Seats play in order 0 → 1 → 2 → 3 (seat 0 is you).`,
+    'Card order: 3 lowest … K A 2 highest; suits ♦ < ♣ < ♥ < ♠.',
+    ...[0, 1, 2, 3].map(s => `Seat ${s}: ${logName(s)}, score ${G.scores[s]}`),
+    `Your cards: ${cardsText(G.hands[0])}`, ''];
+}
+function logMove(s, move, hint) {
+  if (!G.log) return;
+  const lead = G.table ? '' : ' (leads)';
+  if (s === 0) G.log.push(`> Your turn${lead}. Hand: ${cardsText(G.hands[0])}${G.table ? ` | to beat: ${moveText({ type: 'play', cards: G.table.cards })}` : ''} | 💡 suggested: ${moveText(hint)} | you: ${moveText(move)}`);
+  else G.log.push(`${logName(s)}${lead}: ${moveText(move)}${move.type === 'play' ? ` · ${G.hands[s].length - move.cards.length} card${G.hands[s].length - move.cards.length === 1 ? '' : 's'} left` : ''}`);
+}
+function logText() {
+  const r = G.result, out = (G.log || ['(This deal was started before logs were kept.)']).slice();
+  out.push('', `RESULT: ${logName(r.winner)} went out first.`);
+  for (let s = 0; s < 4; s++) out.push(`${logName(s)}: ${r.left[s].length} card${r.left[s].length === 1 ? '' : 's'} left${r.left[s].length ? ` (${cardsText(r.left[s])})` : ''}, ${signed(r.pay[s])} this deal, total ${G.scores[s]}`);
+  if (G.start) { out.push('', 'Everyone’s starting cards:'); for (let s = 0; s < 4; s++) out.push(`${logName(s)}: ${cardsText(G.start[s])}`); }
+  return out.join('\n');
+}
+
 // ---------- the game loop ----------
 async function loop() {
   const my = ++token;
@@ -130,41 +157,45 @@ async function loop() {
     let move;
     if (G.turn === 0) {
       SFX.turn();
+      const hint = B.cpuMove(G, 0, 'normal');
       move = await new Promise(res => { waiting = res; render(); });
       waiting = null;
+      if (my === token) logMove(0, move, hint);
     } else {
       await U.wait(CPU_MS);
       if (my !== token) return;
       move = B.cpuMove(G, G.turn, G.level);
+      logMove(G.turn, move);
     }
     if (my !== token) return;
     const r = B.apply(G, move);
     selected.clear();
     if (r === 'pass') SFX.pass(); else if (r !== 'clear') SFX.card();
     render();
-    if (r === 'clear') { SFX.pass(); await U.wait(CLEAR_MS); }
+    if (r === 'clear') { if (G.log) G.log.push('(everyone else passed)'); SFX.pass(); await U.wait(CLEAR_MS); }
     else if (r === 'play' || r === 'pass') await U.wait(r === 'pass' ? 350 : 500);
   }
   if (my === token && G.over) { save(); showResult(); }
 }
-function showResult() {
+function showResult(quiet) {
   const r = G.result, w = r.winner;
-  (w === 0 ? SFX.win : SFX.lose)();
+  if (quiet !== true) (w === 0 ? SFX.win : SFX.lose)();
   const rows = [0, 1, 2, 3].map(s => `<tr class="${s === 0 ? 'me' : ''}"><td>${nameOf(s)}</td>` +
     `<td><div class="cards">${r.left[s].slice().sort(B.byPower).map(c => U.cardH(c)).join('')}</div></td>` +
     `<td class="n ${sign(r.pay[s])}">${signed(r.pay[s])}</td><td class="n">${signed(G.scores[s])}</td></tr>`).join('');
   const body = `<table class="tbl res"><tr><th>${t('colPlayer')}</th><th>${t('colLeft')}</th><th>${t('colDeal')}</th><th>${t('colTotal')}</th></tr>${rows}</table>`;
-  U.showModal(w === 0 ? t('youWin') : t('winsTitle', { name: nameOf(w) }), body, [[t('next'), nextDeal, true]], { wide: true });
+  U.showModal(w === 0 ? t('youWin') : t('winsTitle', { name: nameOf(w) }), body,
+    [[t('log'), () => U.showLog(logText(), () => showResult(true))], [t('next'), nextDeal, true]], { wide: true });
 }
 function nextDeal() {
-  B.newDeal(G);
+  B.newDeal(G); logStart();
   selected.clear(); SFX.deal();
   loop();
 }
 function newGame(level) {
   token++; waiting = null;
   G = B.newDeal({});
-  G.names = U.pickNames(); G.level = level;
+  G.names = U.pickNames(); G.level = level; logStart();
   store.set('bigtwo-level', level);
   selected.clear(); SFX.deal();
   loop();
@@ -205,7 +236,7 @@ const saved = store.json(SAVE);
 const Q = new URLSearchParams(location.search);
 if (Q.has('debug') && Q.get('deal')) {
   // ?debug&deal=N: a seeded deal; &auto=N lets the computer make your first N moves (for screenshots).
-  G = B.newDeal({}, D.rng(+Q.get('deal'))); G.names = [0, 1, 2]; G.level = 'normal';
+  G = B.newDeal({}, D.rng(+Q.get('deal'))); G.names = [0, 1, 2]; G.level = 'normal'; logStart();
   let auto = +Q.get('auto') || 0;
   while (!G.over && (G.turn !== 0 || auto-- > 0)) B.apply(G, B.cpuMove(G, G.turn, 'normal'));
   window.B2 = { get G() { return G; }, B, render };
@@ -215,6 +246,6 @@ if (Q.has('debug') && Q.get('deal')) {
   pickLayout();
   if (G.over) showResult(); else loop();
 } else {
-  G = B.newDeal({}); G.names = U.pickNames(); G.level = store.get('bigtwo-level') === 'easy' ? 'easy' : 'normal';
+  G = B.newDeal({}); G.names = U.pickNames(); G.level = store.get('bigtwo-level') === 'easy' ? 'easy' : 'normal'; logStart();
   pickLayout(); loop();
 }

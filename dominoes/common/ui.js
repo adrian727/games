@@ -19,6 +19,7 @@
   // Text every domino game uses (tile names too); each game passes its own STRINGS to i18n(), which win over these.
   const COMMON = {
     en: {
+      log: '📝 Log', logTitle: 'Log of this hand', logNote: 'Everything that happened, as text. Copy it and paste it into an AI chat to ask how you could have played better.', copy: 'Copy', copied: 'Copied ✓', back: 'Back',
       lang: '中文', look: 'Look', ok: 'OK', cancel: 'Cancel', menu: 'Menu', rules: 'How to play', newGame: 'New game',
       allGames: 'All domino games',
       tiles: ['Heaven', 'Earth', 'Man', 'Goose', 'Plum', 'Long', 'Bench', 'Axe', 'Screen', 'Leg 7', 'Hammer',
@@ -26,6 +27,7 @@
       pool: ['Ming', 'Fong', 'Keung', 'Chun', 'Wah', 'Ling', 'Kit', 'Mei', 'Fai', 'Sze', 'Wai', 'Yan', 'Ho', 'Kei', 'Shan', 'Lun'],
     },
     'zh-Hant': {
+      log: '📝 記錄', logTitle: '這一局的記錄', logNote: '這一局發生的一切（英文文字）。複製後貼到 AI 對話，問它你可以怎樣打得更好。', copy: '複製', copied: '已複製 ✓', back: '返回',
       lang: 'EN', look: '外觀', ok: '知道了', cancel: '取消', menu: '主選單', rules: '玩法', newGame: '新遊戲',
       allGames: '所有骨牌遊戲',
       tiles: ['天', '地', '人', '和', '梅', '長三', '板凳', '斧頭', '紅頭', '高腳', '伶冧', '九', '九', '八', '八', '七', '七', '二四', '五', '五', '丁三'], you: '你', next: '下一局', playAgain: '再玩一次',
@@ -49,6 +51,8 @@
     if (vars && typeof s === 'string') s = s.replace(/\{(\w+)\}/g, (_, v) => vars[v]);
     return s;
   }
+  // The English text, for the round's log (always written in English).
+  const en = (k, vars) => { let s = I.strings.en[k] ?? k; if (vars && typeof s === 'string') s = s.replace(/\{(\w+)\}/g, (_, v) => vars[v]); return s; };
   function applyText() {
     document.documentElement.lang = I.lang;
     if (I.strings.en.title) document.title = t('title');
@@ -160,19 +164,21 @@
   }
 
   // ---------- modal ----------
-  // showModal(title, html, [[label, fn, primary], ...], {wide, left, dismiss}): dismiss lets Esc close it.
-  let modalDismiss = false;
+  // showModal(title, html, [[label, fn, primary, stay], ...], { wide, left, dismiss }): a button closes the box
+  // and then runs fn, unless stay (fn runs and the box stays open). dismiss lets Esc or a tap outside the
+  // box close it; a function there runs after.
+  let modalDismiss = null;
   function showModal(title, body, actions, opt = {}) {
     const m = $('#modal');
-    modalDismiss = !!opt.dismiss;
+    modalDismiss = opt.dismiss || null;
     m.querySelector('.box').classList.toggle('wide', !!opt.wide);
     m.querySelector('h2').textContent = title;
     const b = m.querySelector('.body'); b.innerHTML = body; b.classList.toggle('left', !!opt.left);
     const a = m.querySelector('.actions'); a.innerHTML = '';
-    for (const [label, fn, primary] of actions) {
+    for (const [label, fn, primary, stay] of actions) {
       const btn = document.createElement('button');
       btn.textContent = label; if (primary) btn.className = 'primary';
-      btn.onclick = () => { m.classList.add('hidden'); audio(); fn && fn(); };
+      btn.onclick = () => { if (!stay) m.classList.add('hidden'); audio(); fn && fn(btn); };
       a.appendChild(btn);
     }
     m.classList.remove('hidden');
@@ -180,10 +186,45 @@
   }
   const hideModal = () => $('#modal').classList.add('hidden');
   const modalOpen = () => !$('#modal').classList.contains('hidden');
+  function dismissModal() {
+    if (!modalOpen() || !modalDismiss) return;
+    const d = modalDismiss; hideModal();
+    if (typeof d === 'function') d();
+  }
   const info = (title, body) => showModal(title, body, [[t('ok'), null, true]], { left: true, dismiss: true });
   // A button with data-looks opens the picker.
   document.addEventListener('click', e => { if (e.target.closest('[data-looks]') && window.Looks) info(t('look'), Looks.panel()); });
-  window.addEventListener('keydown', e => { if (e.key === 'Escape' && modalOpen() && modalDismiss) hideModal(); });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') dismissModal(); });
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') dismissModal(); });
+
+  // ---------- the round's log ----------
+  // inEnglish(fn): run fn with the page's text in English (the log is always in English, for an AI to read).
+  function inEnglish(fn) { const l = I.lang; I.lang = 'en'; try { return fn(); } finally { I.lang = l; } }
+  // A tile in log text: its English name and pips, e.g. "Heaven [6-6]". Tiles with a name under them keep only this.
+  const tileText = tile => { const [a, b] = D.KINDS[D.kind(tile)]; return `${en('tiles')[D.kind(tile)]} [${a}-${b}]`; };
+  const faceText = h => h.replace(/<span class="ht[^"]*" data-t="(\d+)">.*?<\/span><\/span>/g, (_, x) => tileText(+x) + ' ')
+    .replace(/<i class="tl k\d+[^"]*" data-t="(\d+)"><\/i>/g, (_, x) => tileText(+x) + ' ').replace(/<i class="tl back[^"]*"><\/i>/g, '[tile] ');
+  // htmlToText(html): a box's HTML (rows, lists, tiles or cards) as plain lines.
+  function htmlToText(h) {
+    return faceText(h).replace(/<\/(tr|p|li|div|h\d)>|<br\s*\/?>/g, '\n').replace(/<li[^>]*>/g, '- ').replace(/<\/t[dh]>\s*<t[dh][^>]*>/g, ' | ')
+      .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+      .split('\n').map(x => x.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).join('\n');
+  }
+  // showLog(text, back): the hand just played as plain text, with a Copy button, to paste into an AI chat
+  // and ask how to play better. back reopens the box it came from.
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    const ta = document.querySelector('#modal textarea.log');
+    if (ta) { ta.focus(); ta.select(); try { document.execCommand('copy'); } catch {} }
+    return Promise.resolve();
+  }
+  function showLog(text, back) {
+    showModal(t('logTitle'), `<p>${t('logNote')}</p><textarea class="log" readonly spellcheck="false">${esc(text)}</textarea>`, [
+      [t('copy'), btn => copyText(text).then(() => { btn.textContent = t('copied'); }, () => {}), true, true],
+      [t('back'), back],
+    ], { wide: true, dismiss: back || true });
+  }
   // Ask before something that throws the current game away.
   const confirm = (title, body, yes, fn) => showModal(title, `<p>${body}</p>`, [[t('cancel'), null], [yes, fn, true]]);
 
@@ -205,7 +246,7 @@
   const wait = ms => new Promise(res => setTimeout(res, ms));
 
   window.TileUI = {
-    $, store, i18n, t, applyText, toggleLang, get lang() { return I.lang; }, pickNames, nameOf,
-    faceSVG, tileH, tileName, namedH, audio, SFX, setupMute, showModal, hideModal, modalOpen, info, confirm, layout, remPx, wait,
+    $, store, i18n, t, en, applyText, toggleLang, get lang() { return I.lang; }, pickNames, nameOf,
+    faceSVG, tileH, tileName, namedH, audio, SFX, setupMute, showModal, hideModal, modalOpen, info, showLog, inEnglish, htmlToText, tileText, confirm, layout, remPx, wait,
   };
 })();

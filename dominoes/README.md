@@ -21,7 +21,8 @@ Chinese. `index.html` lists them; each game is a folder:
   1s and 4s red, the smaller number on top; `tileH`, and `namedH` with the
   tile's name under it, yellow for civil and blue for military), text (`i18n`,
   `t`, the tile names; the language choice is shared by the domino games),
-  `localStorage` (every key starts with `dominoes-`), sound, the modal, and
+  `localStorage` (every key starts with `dominoes-`), sound, the modal (a tap
+  outside closes the information boxes), the deal's log box (`showLog`), and
   `layout(fit)`, which picks the top bar above the board or beside it.
 - `dominoes.css`: the root font size, tiles, buttons, top bar, side layout,
   menus and the modal.
@@ -62,6 +63,10 @@ what wins most (as a pair against two easy players they win about 4 deals in 5).
 make, and a tips line says which of your tiles can beat the play (or that you must discard, and why a
 lone tile can't win the last trick), when a play of yours can't be beaten by any tile you haven't seen,
 when it's the last trick, and what you'd pay with the tiles you've won so far.
+
+📝 on the end-of-deal box shows the deal as English text to copy into an AI chat: everyone's starting
+tiles, every play and discard and who won each trick, your turns with what 💡 would have done
+(`G.log`, kept in the save), and the payments.
 
 The game and the running scores are saved as you play (`dominoes-tiengow-save`);
 ↻ starts again from 0 and asks how good the computer players should be.

@@ -209,7 +209,34 @@ function renderReveal() {
   }).join('');
   $('#msg').textContent = `${t('youGot', { n: signed(r.pay[0]) })} · ${t('total', { n: signed(G.scores[0]) })}`;
   $('#msg').classList.remove('neg');
-  $('#buttons').innerHTML = `<button class="act go" data-act="next">${t('next')}</button>`;
+  $('#buttons').innerHTML = `<button class="act" data-act="log">${t('log')}</button><button class="act go" data-act="next">${t('next')}</button>`;
+}
+
+// ---------- the deal's log (📝) ----------
+// The deal as English text: your cards and rows, everyone else's, how each row compared, and what the
+// "Arrange for me" rows would have scored against the same hands.
+const logName = s => (s === 0 ? 'You' : U.en('pool')[G.names[s - 1]]);
+const cardsText = cs => cs.slice().sort((a, b) => byRank(b, a)).map(D.label).join(' ');
+function setText(set, keys) {
+  if (set.special) return [`special hand: ${U.en('specials')[set.special]}`];
+  return [set.front, set.middle, set.back].map((cs, i) => `  ${U.en('rowNames')[i]}: ${cardsText(cs)} (${U.en('cats')[T.CATS[T.catOf(keys[i])]]})`);
+}
+function logText() {
+  const r = G.result, out = [`${U.en('title')} (十三張, Hong Kong rules), deal ${G.dealNo}.`,
+    'Rows: front 3 cards, middle 5, back 5; back must be strongest, then middle, then front, or the hand is fouled.', '',
+    `Your 13 cards: ${cardsText(G.hands[0])}`, ''];
+  for (let s = 0; s < 4; s++) {
+    out.push(`${logName(s)}${r.foul[s] ? ' (FOULED)' : ''}: ${r.pay[s] > 0 ? '+' : ''}${r.pay[s]} this deal, total ${G.scores[s]}`, ...setText(G.sets[s], r.keys[s]));
+    if (s) {
+      const v = r.vs[0][s];
+      out.push(`  You against ${logName(s)}: ${v.rows ? v.rows.map((u, i) => `${U.en('rowNames')[i]} ${u > 0 ? '+' : ''}${u}`).join(', ') : 'special hand'} = ${v.total > 0 ? '+' : ''}${v.total}`);
+    }
+  }
+  if (!G.sets[0].special) {
+    const a = T.bestArrangement(G.hands[0]), alt = T.settle([a, ...G.sets.slice(1)]);
+    out.push('', `"Arrange for me" would have set (and scored ${alt.pay[0] > 0 ? '+' : ''}${alt.pay[0]} against the same hands):`, ...setText(a, alt.keys[0]));
+  }
+  return out.join('\n');
 }
 
 // ---------- playing ----------
@@ -280,6 +307,7 @@ document.addEventListener('click', e => {
     else reveal();
   }
   else if (act === 'next') deal(false);
+  else if (act === 'log' && G.phase === 'reveal') U.showLog(logText());
   else if (act === 'help') { help = !help; store.set('thirteen-help', help ? '1' : '0'); render(); }
   else if (act === 'rules') U.info(t('rules'), t('rulesBody'));
   else if (act === 'new') U.showModal(t('newQ'), `<p>${t('newBody')}</p>`, [[t('cancel'), null], [t('easy'), () => newGame('easy')], [t('normal'), () => newGame('normal'), true]]);

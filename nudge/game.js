@@ -341,10 +341,12 @@ function renderMenu() {
     el.innerHTML = t(m + 'Desc') + (extra.length ? '<br>' + extra.join(' · ') : '');
   }
 }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && e.target.dataset.dismiss) e.target.classList.add('hidden'); });
 function showModal(title, body, actions, left = false) {
   const m = $('#modal');
   m.querySelector('h2').textContent = title;
   const b = m.querySelector('.body'); b.innerHTML = body; b.classList.toggle('left', left);
+  m.dataset.dismiss = left ? '1' : ''; // info boxes (left-aligned text) close on a tap outside them
   const a = m.querySelector('.actions'); a.innerHTML = '';
   for (const [label, fn, primary] of actions) {
     const btn = document.createElement('button');

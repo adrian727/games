@@ -330,16 +330,42 @@ async function loop() {
   }
   if (my === token && G.phase === 'done') { save(); render(); showResult(); }
 }
+// ---------- the deal's log (📝) ----------
+// Everything about the deal as English text, from the saved game: the hands, the auction and every trick.
+const DIR = ['South', 'West', 'North', 'East'];
+const logName = s => `${DIR[s]} (${s === 0 ? 'you' : s === 2 ? 'your partner, ' + U.en('pool')[G.names[1]] : U.en('pool')[G.names[s - 1]]})`;
+const cardText = c => D.RANKS[D.rank(c)] + SYM[L.bsuit(c)];
+const strainText = st => (st === 4 ? 'NT' : SYM[st]);
+const callText = c => (c === 'P' ? 'Pass' : c === 'X' ? 'Double' : c === 'XX' ? 'Redouble' : L.lvl(c) + strainText(L.stn(c)));
+const handText = h => [3, 2, 1, 0].map(su => SYM[su] + ' ' + (L.sortHand(h).filter(c => L.bsuit(c) === su).map(c => D.RANKS[D.rank(c)]).join(' ') || '-')).join('   ');
+function logText() {
+  const r = G.result, out = [];
+  const [v0, v1] = G.vul;
+  out.push(`${U.en('title')} (Chicago scoring), deal ${(G.dealNo - 1) % 4 + 1} of 4. You are South; your partner is North.`,
+    `Dealer: ${logName(G.dealer)}. Vulnerable: ${v0 && v1 ? 'both sides' : v0 ? 'North-South (you)' : v1 ? 'East-West' : 'nobody'}.`, '', 'Hands:');
+  for (const s of [2, 1, 3, 0]) out.push(`${logName(s)}: ${handText(G.orig[s])}`);
+  out.push('', 'Auction:');
+  G.auction.forEach((c, i) => out.push(`${logName((G.dealer + i) % 4)}: ${callText(c)}`));
+  if (r.passout) { out.push('', 'RESULT: passed out (everyone passed), so the deal is played again.'); return out.join('\n'); }
+  const ct = r.contract;
+  out.push('', `Contract: ${ct.level}${strainText(ct.strain)}${ct.dbl ? (ct.dbl === 2 ? ' redoubled' : ' doubled') : ''} by ${logName(ct.decl)}; dummy ${logName(L.dummyOf(G))}.`, '', 'Play (first card is the lead):');
+  G.tricks.forEach((tr, i) => out.push(`Trick ${i + 1}: ` + tr.cards.map((c, j) => `${DIR[(tr.lead + j) % 4]} ${cardText(c)}`).join(', ') + ` → won by ${DIR[tr.win]}`));
+  out.push('', `RESULT: declarer took ${r.tricks} tricks, needed ${r.need} (${r.tricks >= r.need ? 'made' + (r.tricks > r.need ? ', ' + (r.tricks - r.need) + ' over' : '') : 'down ' + (r.need - r.tricks)}).`,
+    `Points this deal: North-South +${r.gain[0]}, East-West +${r.gain[1]}. Total: North-South ${G.scores[0]}, East-West ${G.scores[1]}.`);
+  return out.join('\n');
+}
+
 function handsH() {
   const seat = s => `<div><b>${nameOf(s)}</b>` + [3, 2, 1, 0].map(su => `<span class="su">${strainH(su)} ` +
     (L.sortHand(G.orig[s]).filter(c => L.bsuit(c) === su).map(c => D.RANKS[D.rank(c)]).join(' ') || '–') + '</span>').join('') + '</div>';
   return `<p><b>${t('hands')}</b></p><div class="hands">${[2, 3, 1, 0].map(seat).join('')}</div>`;
 }
-function showResult() {
+function showResult(quiet) {
   const r = G.result;
-  if (r.passout) { SFX.pass(); U.showModal(t('passedOut'), `<p>${t('passedOutBody')}</p>`, [[t('ok'), nextDeal, true]]); return; }
+  const again = () => U.showLog(logText(), () => showResult(true));
+  if (r.passout) { if (quiet !== true) SFX.pass(); U.showModal(t('passedOut'), `<p>${t('passedOutBody')}</p>`, [[t('log'), again], [t('ok'), nextDeal, true]]); return; }
   const ct = r.contract, we = L.side(ct.decl) === 0, made = r.tricks >= r.need;
-  (we === made ? SFX.win : SFX.lose)();
+  if (quiet !== true) (we === made ? SFX.win : SFX.lose)();
   const title = we ? (made ? t('made') : t('down', { n: r.need - r.tricks })) : made ? t('madeBy', { name: nameOf(ct.decl) }) : t('beat');
   const g = n => (n ? '+' + n : '0');
   const body = `<table class="tbl"><tr><td>${t('resContract')}</td><td class="n">${contractH(ct)} · ${nameOf(ct.decl)}</td></tr>` +
@@ -348,7 +374,7 @@ function showResult() {
     `<tr><td>${t('resDeal')}</td><td class="n${r.gain[0] ? ' pos' : ''}">${g(r.gain[0])}</td><td class="n">${g(r.gain[1])}</td></tr>` +
     `<tr class="me"><td>${t('resTotal')}</td><td class="n">${G.scores[0]}</td><td class="n">${G.scores[1]}</td></tr></table>` +
     (G.dealNo % 4 === 0 ? `<p>${t('roundDone')}</p>` : '') + handsH();
-  U.showModal(title, body, [[t('next'), nextDeal, true]], { wide: true });
+  U.showModal(title, body, [[t('log'), again], [t('next'), nextDeal, true]], { wide: true });
 }
 function resetUI() { sel = null; selLv = 0; selSt = -1; hintCall = null; note = ''; banner = ''; showLast = false; showAuction = false; }
 function nextDeal() {

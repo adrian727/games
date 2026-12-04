@@ -55,6 +55,16 @@ layout (`#game.side`: top bar, HUD and buttons in a column left of the board).
 On every resize, `pickLayout()` in `game.js` tries both layouts and keeps the one
 with the bigger board.
 
+Boxes that only tell you something (how to play, Look, score tables) close with
+a tap outside them or Esc as well as their button. Boxes that need an answer
+(the end of a hand, starting over) close only with their buttons.
+
+The games against computer players (mahjong, Big Two, 十三張, Bridge, Tien Gow)
+put a 📝 button on the end-of-hand box: the hand as plain English text (your
+cards, every play, your choices beside what 💡 would have done, everyone's
+cards at the end), with Copy, to paste into an AI chat and ask how to play
+better. `showLog(text, back)` in each family's `common/ui.js` shows it.
+
 ## Adding a game
 
 1. Make a folder named after its path, with its `index.html`. Use only

@@ -18,9 +18,9 @@
   // ---------- text ----------
   // Text every game uses; each game passes its own strings to i18n(), which win over these.
   const COMMON = {
-    en: { lang: '中文', look: 'Look', ok: 'Got it', cancel: 'Cancel', menu: 'Menu', games: 'All mahjong games', you: 'You',
+    en: { log: '📝 Log', logTitle: 'Log of this hand', logNote: 'Everything that happened, as text. Copy it and paste it into an AI chat to ask how you could have played better.', copy: 'Copy', copied: 'Copied ✓', back: 'Back', lang: '中文', look: 'Look', ok: 'Got it', cancel: 'Cancel', menu: 'Menu', games: 'All mahjong games', you: 'You',
       winds: ['East', 'South', 'West', 'North'] },
-    'zh-Hant': { lang: 'EN', look: '外觀', ok: '知道了', cancel: '取消', menu: '主選單', games: '所有麻將遊戲', you: '你',
+    'zh-Hant': { log: '📝 記錄', logTitle: '這一局的記錄', logNote: '這一局發生的一切（英文文字）。複製後貼到 AI 對話，問它你可以怎樣打得更好。', copy: '複製', copied: '已複製 ✓', back: '返回', lang: 'EN', look: '外觀', ok: '知道了', cancel: '取消', menu: '主選單', games: '所有麻將遊戲', you: '你',
       winds: ['東', '南', '西', '北'] },
   };
   function detectLang() {
@@ -42,6 +42,8 @@
     if (vars && typeof s === 'string') s = s.replace(/\{(\w+)\}/g, (_, v) => vars[v]);
     return s;
   }
+  // The English text, for the round's log (always written in English).
+  const en = (k, vars) => { let s = I.strings.en[k] ?? k; if (vars && typeof s === 'string') s = s.replace(/\{(\w+)\}/g, (_, v) => vars[v]); return s; };
   function applyText() {
     document.documentElement.lang = I.lang;
     if (I.strings.en.title) document.title = t('title');
@@ -152,19 +154,21 @@
   }
 
   // ---------- modal ----------
-  // showModal(title, html, [[label, fn, primary], ...], { wide, left, dismiss }): dismiss lets Esc close it.
-  let modalDismiss = false;
+  // showModal(title, html, [[label, fn, primary, stay], ...], { wide, left, dismiss }): a button closes the box
+  // and then runs fn, unless stay (fn runs and the box stays open). dismiss lets Esc or a tap outside the
+  // box close it; a function there runs after.
+  let modalDismiss = null;
   function showModal(title, body, actions, opt = {}) {
     const m = $('#modal');
-    modalDismiss = !!opt.dismiss;
+    modalDismiss = opt.dismiss || null;
     m.querySelector('.card').classList.toggle('wide', !!opt.wide);
     m.querySelector('h2').textContent = title;
     const b = m.querySelector('.body'); b.innerHTML = body; b.classList.toggle('left', !!opt.left);
     const a = m.querySelector('.actions'); a.innerHTML = '';
-    for (const [label, fn, primary] of actions) {
+    for (const [label, fn, primary, stay] of actions) {
       const btn = document.createElement('button');
       btn.textContent = label; if (primary) btn.className = 'primary';
-      btn.onclick = () => { m.classList.add('hidden'); audio(); fn && fn(); };
+      btn.onclick = () => { if (!stay) m.classList.add('hidden'); audio(); fn && fn(btn); };
       a.appendChild(btn);
     }
     m.classList.remove('hidden');
@@ -172,8 +176,44 @@
   }
   const hideModal = () => $('#modal').classList.add('hidden');
   const modalOpen = () => !$('#modal').classList.contains('hidden');
+  function dismissModal() {
+    if (!modalOpen() || !modalDismiss) return;
+    const d = modalDismiss; hideModal();
+    if (typeof d === 'function') d();
+  }
   const info = (title, body) => showModal(title, body, [[t('ok'), null, true]], { left: true, dismiss: true });
-  window.addEventListener('keydown', e => { if (e.key === 'Escape' && modalOpen() && modalDismiss) hideModal(); });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') dismissModal(); });
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') dismissModal(); });
+
+  // ---------- the round's log ----------
+  // inEnglish(fn): run fn with the page's text in English (the log is always in English, for an AI to read).
+  function inEnglish(fn) { const l = I.lang; I.lang = 'en'; try { return fn(); } finally { I.lang = l; } }
+  // A tile in log text: 1m-9m characters, 1p-9p dots, 1s-9s bamboo, winds, dragons, flowers and seasons.
+  const HONOURS = ['East', 'South', 'West', 'North', 'Red', 'Green', 'White',
+    'Plum', 'Orchid', 'Chrysanthemum', 'Bamboo', 'Spring', 'Summer', 'Autumn', 'Winter'];
+  const tileText = k => (k < 27 ? (k % 9 + 1) + 'mps'[Math.floor(k / 9)] : HONOURS[k - 27]);
+  const faceText = h => h.replace(/<i class="tile k(\d+)[^"]*"><\/i>/g, (_, k) => tileText(+k) + ' ').replace(/<i class="tile back[^"]*"><\/i>/g, '[hidden] ');
+  // htmlToText(html): a box's HTML (rows, lists, tiles or cards) as plain lines.
+  function htmlToText(h) {
+    return faceText(h).replace(/<\/(tr|p|li|div|h\d)>|<br\s*\/?>/g, '\n').replace(/<li[^>]*>/g, '- ').replace(/<\/t[dh]>\s*<t[dh][^>]*>/g, ' | ')
+      .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+      .split('\n').map(x => x.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).join('\n');
+  }
+  // showLog(text, back): the hand just played as plain text, with a Copy button, to paste into an AI chat
+  // and ask how to play better. back reopens the box it came from.
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    const ta = document.querySelector('#modal textarea.log');
+    if (ta) { ta.focus(); ta.select(); try { document.execCommand('copy'); } catch {} }
+    return Promise.resolve();
+  }
+  function showLog(text, back) {
+    showModal(t('logTitle'), `<p>${t('logNote')}</p><textarea class="log" readonly spellcheck="false">${esc(text)}</textarea>`, [
+      [t('copy'), btn => copyText(text).then(() => { btn.textContent = t('copied'); }, () => {}), true, true],
+      [t('back'), back],
+    ], { wide: true, dismiss: back || true });
+  }
 
   // ---------- looks (../../looks.js): the table and the tile backs, shared by every mahjong game ----------
   // Solitaire adds its lighting (extra options) and redraws its 3D board when a look changes (onChange).
@@ -218,7 +258,7 @@
   const sign = n => (n > 0 ? 'pos' : n < 0 ? 'neg' : '');
 
   window.MahjongUI = {
-    $, store, i18n, t, applyText, toggleLang, get lang() { return I.lang; }, get strings() { return I.strings[I.lang]; },
-    faceSVG, tileH, backH, audio, SFX, setupMute, isMuted, setMuted, setupLooks, backColors, showModal, hideModal, modalOpen, info, layout, remPx, signed, sign,
+    $, store, i18n, t, en, applyText, toggleLang, get lang() { return I.lang; }, get strings() { return I.strings[I.lang]; },
+    faceSVG, tileH, backH, audio, SFX, setupMute, isMuted, setMuted, setupLooks, backColors, showModal, hideModal, modalOpen, info, showLog, inEnglish, htmlToText, tileText, layout, remPx, signed, sign,
   };
 })();
