@@ -79,15 +79,16 @@
     4: [[29, 29], [71, 29], [29, 71], [71, 71]], 5: [[27, 27], [73, 27], [50, 50], [27, 73], [73, 73]],
     6: [[29, 22], [71, 22], [29, 50], [71, 50], [29, 78], [71, 78]],
   };
-  // ivory: the light tiles' look (Looks 'tile'), with black and red pips.
+  // ivory: the light tiles' look (Looks 'tile'), with black and red pips. As on real Chinese tiles there is
+  // no line across the middle (the gap between the pip groups parts the halves), and Heaven (6-6) has half
+  // its pips red, the left column of each six, so the top tile stands out.
   function faceSVG(k, ivory = false) {
     const [a, b] = D.KINDS[k];
-    const [bg, top, line, pip] = ivory ? ['#f6f0de', '#fbf7ea', '#c9bfa6', '#1d1c22'] : ['#1d1c22', '#26252c', '#55535e', '#f4f1e8'];
-    let g = `<rect x="2" y="2" width="96" height="196" rx="13" fill="${bg}"/><rect x="2" y="2" width="96" height="98" rx="13" fill="${top}"/>` +
-      `<line x1="14" y1="100" x2="86" y2="100" stroke="${line}" stroke-width="2"/>`;
+    const [bg, pip] = ivory ? ['#f6f0de', '#1d1c22'] : ['#1d1c22', '#f4f1e8'], red = ivory ? '#d22a2a' : '#ff4a4a';
+    let g = `<rect x="2" y="2" width="96" height="196" rx="13" fill="${bg}"/>`;
     [a, b].forEach((n, i) => {
-      const col = n === 1 || n === 4 ? (ivory ? '#d22a2a' : '#ff4a4a') : pip, r = n === 1 ? 15 : 9.5;
-      for (const [x, y] of PIPS[n]) g += `<circle cx="${x}" cy="${y + i * 100}" r="${r}" fill="${col}"/>`;
+      const col = n === 1 || n === 4 ? red : pip, r = n === 1 ? 15 : 9.5;
+      for (const [x, y] of PIPS[n]) g += `<circle cx="${x}" cy="${y + i * 100}" r="${r}" fill="${k === 0 && x < 50 ? red : col}"/>`;
     });
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 200">${g}</svg>`;
   }
