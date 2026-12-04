@@ -98,14 +98,28 @@
       [11, 57, 26, GREEN], [24, 57, 26, GREEN, -22], [36, 57, 26, GREEN, 22], [49, 57, 26, GREEN]],
     9: sticks([15, 30, 45], [14, 40, 66], 21, (i, j) => (j === 1 ? RED : GREEN)),
   };
+  // 1 bamboo: a bird on a bamboo perch, its long tail feathers hanging down behind it.
+  const feather = (cx, cy, a) => `<g transform="rotate(${a} ${cx} ${cy})">` +
+    `<ellipse cx="${cx}" cy="${cy}" rx="4.2" ry="13" fill="${GREEN}"/>` +
+    `<circle cx="${cx}" cy="${cy + 7}" r="2.6" fill="${BLUE}"/><circle cx="${cx}" cy="${cy + 7}" r="1.1" fill="#e2b13c"/></g>`;
+  const BIRD = feather(36, 58, -32) + feather(42, 55, -52) + feather(30, 61, -10) +
+    `<rect x="8" y="57" width="40" height="5.5" rx="2.75" fill="${GREEN}"/>` +
+    `<rect x="27" y="56" width="2.2" height="7.5" rx="1.1" fill="#0b5530"/>` +
+    `<path d="M24 50 l-1 8 M31 50 l1 8" stroke="#8a5a1e" stroke-width="1.8" stroke-linecap="round"/>` +
+    `<ellipse cx="28" cy="38" rx="11" ry="14" transform="rotate(25 28 38)" fill="${GREEN}"/>` +
+    `<path d="M25 33 q12 -2 15 14 q-10 0 -15 -14z" fill="${BLUE}"/>` +
+    `<path d="M22 27 q-2 -6 2 -10" stroke="${RED}" stroke-width="7" fill="none" stroke-linecap="round"/>` +
+    `<circle cx="22" cy="16" r="7" fill="${RED}"/>` +
+    `<path d="M15.5 14.5 l-7 3 l7 2z" fill="#e2b13c"/>` +
+    `<circle cx="20.5" cy="14.5" r="2.2" fill="#fbf7ea"/><circle cx="20.2" cy="14.6" r="1.1" fill="${INK}"/>` +
+    `<path d="M23 9.5 l-1 -5 M26 10.5 l2 -4.5 M28.5 13 l4 -3" stroke="${RED}" stroke-width="1.6" stroke-linecap="round"/>` +
+    `<circle cx="21.8" cy="4" r="1.5" fill="${RED}"/><circle cx="28.3" cy="5.6" r="1.5" fill="${RED}"/><circle cx="33" cy="9.6" r="1.5" fill="${RED}"/>`;
   function faceSVG(k) {
     let s = '';
     if (k < 9) s = text(30, 23, 27, INK, '一二三四五六七八九'[k]) + text(30, 57, 31, RED, '萬');
     else if (k < 18) s = DOTS[k - 8].map(dot).join('');
     else if (k < 27) {
-      s = k === 18
-        ? `<circle cx="30" cy="15" r="7" fill="${RED}"/>` + stick([30, 47, 44, GREEN]).replace('width="7.2"', 'width="9"')
-        : BAMBOO[k - 17].map(stick).join('');
+      s = k === 18 ? BIRD : BAMBOO[k - 17].map(stick).join('');
     } else if (k < 31) s = text(30, 41, 44, INK, '東南西北'[k - 27]);
     else if (k === 31) s = text(30, 41, 46, RED, '中');
     else if (k === 32) s = text(30, 41, 46, GREEN, '發');
