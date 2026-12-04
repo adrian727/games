@@ -114,6 +114,13 @@
     `<circle cx="20.5" cy="14.5" r="2.2" fill="#fbf7ea"/><circle cx="20.2" cy="14.6" r="1.1" fill="${INK}"/>` +
     `<path d="M23 9.5 l-1 -5 M26 10.5 l2 -4.5 M28.5 13 l4 -3" stroke="${RED}" stroke-width="1.6" stroke-linecap="round"/>` +
     `<circle cx="21.8" cy="4" r="1.5" fill="${RED}"/><circle cx="28.3" cy="5.6" r="1.5" fill="${RED}"/><circle cx="33" cy="9.6" r="1.5" fill="${RED}"/>`;
+  // Red dragon: a big brush-stroke 中 filling the face, the centre stroke running from top to bottom and
+  // narrowing to a point, as carved on real tiles (drawn as paths, not set in a font).
+  const CHUNG = `<g fill="${RED}">` +
+    `<path d="M9 22 Q13 19.5 17.5 21.5 L16.5 51 Q13.5 54 10.5 51.5 Z"/>` +
+    `<path d="M14 21 Q31 18.5 46 18.5 Q51 16 54 20.5 Q52.5 24 51 27 L50 51 Q46.5 55 43 51.5 L43.5 27.5 L15 28 Z"/>` +
+    `<path d="M15 44.5 L46 44 L46 50.5 L15 51.5 Z"/>` +
+    `<path d="M26.5 6 Q30.5 2.5 35 5.5 L33.8 58 Q32.5 70 30.8 77 Q28.8 70 27.6 58 Z"/></g>`;
   function faceSVG(k) {
     let s = '';
     if (k < 9) s = text(30, 23, 27, INK, '一二三四五六七八九'[k]) + text(30, 57, 31, RED, '萬');
@@ -121,7 +128,7 @@
     else if (k < 27) {
       s = k === 18 ? BIRD : BAMBOO[k - 17].map(stick).join('');
     } else if (k < 31) s = text(30, 41, 44, INK, '東南西北'[k - 27]);
-    else if (k === 31) s = text(30, 41, 46, RED, '中');
+    else if (k === 31) s = CHUNG;
     else if (k === 32) s = text(30, 41, 46, GREEN, '發');
     else if (k === 33) s = `<rect x="12" y="13" width="36" height="54" rx="4" fill="none" stroke="${BLUE}" stroke-width="4"/><rect x="18" y="19" width="24" height="42" rx="2" fill="none" stroke="${BLUE}" stroke-width="1.6"/>`;
     else {
