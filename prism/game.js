@@ -147,7 +147,12 @@ const sfx = (() => {
   // iPhone/iPad leave the context 'interrupted', or silently dead, after an app switch: drop it when the
   // page hides and start (or resume) one on the next tap, since iOS only lets a tap start sound.
   document.addEventListener('visibilitychange', () => { if (document.hidden && ac) { ac.close().catch(() => {}); ac = null; } });
-  ['pointerup', 'touchend', 'keydown'].forEach(t => addEventListener(t, () => audio(), true));
+  // Music started or stopped from Control Center or the lock screen interrupts it without the page hiding,
+  // and resume() often can't bring an 'interrupted' context back: a tap swaps it for a fresh one.
+  ['pointerup', 'touchend', 'keydown'].forEach(t => addEventListener(t, () => {
+    if (ac && ac.state === 'interrupted') { ac.close().catch(() => {}); ac = null; }
+    audio();
+  }, true));
   function tone(f, d, type = 'sine', vol = 0.12, slide = 0, delay = 0) {
     if (!audio()) return;
     const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
