@@ -331,7 +331,8 @@
     function renderTip() {
       const el = $('#tip'); if (!el) return;
       $('#table').classList.toggle('tips', hints);
-      el.innerHTML = hints ? tipHTML().replace('<span class="tipLine">', '<span class="tipLine">💡 ') : '';
+      const html = hints ? tipHTML().replace('<span class="tipLine">', '<span class="tipLine">💡 ') : '';
+      if (el.innerHTML !== html) { el.innerHTML = html; el.scrollTop = 0; }
     }
 
     // ---------- the hand's log (📝) ----------
