@@ -40,7 +40,7 @@ family: all card games share one, all mahjong games another), setting
 | Nudge | Tile colours (sunset, ocean, garden, bold), background |
 | Cards | Table (green, blue, wine, wood, charcoal), card backs |
 | Dominoes | Table, tiles (black or ivory), tile backs |
-| Mahjong | Table, tile backs; Solitaire also lighting (daylight, warm lamp, evening, bright) |
+| Mahjong | Table, tile backs, spoken calls (cartoon kids or chime); Solitaire also lighting (daylight, warm lamp, evening, bright) |
 
 The one library is three.js, for Mahjong Solitaire's 3D board: a single
 vendored file (`mahjong/solitaire/vendor/three.js`, see that game's README),

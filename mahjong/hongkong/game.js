@@ -147,5 +147,8 @@
     claimWarn: (G, o) => (!G.melds[0].some(L.isExposed) && (o.pung || o.kong || o.chows.length) ? t('warnOpen') : ''),
   };
 
-  MahjongTable.start({ L, key: 'hongkong', strings: STRINGS, handMax: 14, scoreTable, scoreDetail, migrate, help });
+  // Spoken calls, in Cantonese whatever the page's language. 鋼 and 食壺 are spelled for their sound:
+  // speech voices misread 槓 and 食糊.
+  const calls = { clips: 'hongkong', langs: ['zh-hk', 'yue'], words: { pung: '碰！', kong: '鋼！', chow: '上！', win: '食壺！', self: '自摸！' } };
+  MahjongTable.start({ L, calls, key: 'hongkong', strings: STRINGS, handMax: 14, scoreTable, scoreDetail, migrate, help });
 })();

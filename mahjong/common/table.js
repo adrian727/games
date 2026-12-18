@@ -9,7 +9,7 @@
 //
 // cfg: { L, key (localStorage name, e.g. 'hongkong'), strings, handMax (most tiles in your hand: 14 or 17),
 //   scoreTable() html, scoreDetail(G, r) html for a win, drawBody?(G, r), info?(G) html for the middle line,
-//   badgeExtra?(G, s), pondClass?(G, s, i), fmt?(n) and fmtDelta?(n) for points, migrate?() }
+//   calls (the spoken calls: see sayCall in ui.js), badgeExtra?(G, s), pondClass?(G, s, i), fmt?(n) and fmtDelta?(n) for points, migrate?() }
 (function () {
   const U = window.MahjongUI;
   const { $, t, store, SFX, tileH, backH } = U;
@@ -59,7 +59,12 @@
   function start(cfg) {
     const L = cfg.L, K = cfg.key;
     U.i18n(TEXT, cfg.strings);
-    U.setupLooks();
+    U.setupCalls(cfg.calls);
+    const sw = (bg, e) => `${bg} url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><text x="20" y="21" font-size="28" text-anchor="middle" dominant-baseline="central">${e}</text></svg>`)}') center / contain no-repeat`;
+    U.setupLooks([{ id: 'voice', name: { en: 'Calls', 'zh-Hant': '叫牌聲' }, choices: [
+      { id: 'kids', name: { en: 'Cartoon kids', 'zh-Hant': '卡通童聲' }, swatch: sw('#ffd98a', '🧒') },
+      { id: 'off', name: { en: 'Chime only', 'zh-Hant': '只有鈴聲' }, swatch: sw('#b9d3e8', '🔔') }] }],
+    id => { if (id === 'voice') U.sayCall('pung', 0, SFX.call); }); // let them hear the choice
     if (cfg.migrate) cfg.migrate();
     const fmt = cfg.fmt || U.signed, fmtDelta = cfg.fmtDelta || U.signed;
 
@@ -422,10 +427,11 @@
           case 'flower': SFX.flower(); callout(d.seat, t('call_flower')); await wait(450); break;
           case 'draw': if (d.seat === 0) SFX.turn(); break;
           case 'discard': SFX.clack(); await wait(d.seat === 0 ? 200 : 300); break;
-          case 'riichi': SFX.call(); callout(d.seat, t('call_riichi')); await wait(CALL_MS); break;
-          case 'claim': SFX.call(); callout(d.seat, t('call_' + d.type)); await wait(CALL_MS); break;
-          case 'kong': SFX.call(); callout(d.seat, t('call_kong')); await wait(CALL_MS); break;
-          case 'win': callout(d.seat, t(d.selfDraw ? 'call_self' : 'call_win')); (d.seat === 0 ? SFX.win : SFX.call)(); await wait(1300); break;
+          case 'riichi': U.sayCall('riichi', d.seat, SFX.call); callout(d.seat, t('call_riichi')); await wait(CALL_MS); break;
+          case 'claim': U.sayCall(d.type, d.seat, SFX.call); callout(d.seat, t('call_' + d.type)); await wait(CALL_MS); break;
+          case 'kong': U.sayCall('kong', d.seat, SFX.call); callout(d.seat, t('call_kong')); await wait(CALL_MS); break;
+          case 'win': callout(d.seat, t(d.selfDraw ? 'call_self' : 'call_win')); if (d.seat === 0) SFX.win();
+            U.sayCall(d.selfDraw ? 'self' : 'win', d.seat, d.seat === 0 ? undefined : SFX.call); await wait(1300); break;
           case 'exhausted': await wait(700); break;
         }
       },

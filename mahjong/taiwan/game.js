@@ -107,5 +107,7 @@
     claimWarn: (G, o) => (!G.melds[0].some(L.isExposed) && (o.pung || o.kong || o.chows.length) ? t('warnOpen') : ''),
   };
 
-  MahjongTable.start({ L, key: 'taiwan', strings: STRINGS, handMax: 17, scoreTable, scoreDetail, info, help });
+  // Spoken calls, in Mandarin whatever the page's language.
+  const calls = { clips: 'taiwan', langs: ['zh-tw', 'cmn-tw', 'cmn-hant', 'zh-cn', 'cmn'], words: { pung: '碰！', kong: '槓！', chow: '吃！', win: '胡了！', self: '自摸！' } };
+  MahjongTable.start({ L, calls, key: 'taiwan', strings: STRINGS, handMax: 17, scoreTable, scoreDetail, info, help });
 })();

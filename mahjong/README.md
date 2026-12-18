@@ -179,6 +179,20 @@ end it adds the result box as text and everyone's tiles and discards. Tiles are 
 a warm lamp, evening (low sun, long shadows) or bright (soft, almost no shadows). Because its top bar
 had no room for a seventh button, Solitaire's sound switch is on its menu instead of ♪.
 
+## Spoken calls
+
+In the table games, pon, chi, kan, riichi, ron and tsumo are called out loud in a cartoon child's voice:
+Cantonese in Hong Kong, Mandarin in Taiwanese and Japanese in Riichi mahjong, whatever the page's language.
+The clips are in `common/voice/<game>/`: slow, normal
+voices that `sayCall` in `ui.js` plays 1.6 to 1.9 times as fast, which raises the whole voice like helium,
+a little differently for each player. If a clip doesn't load, the device's own speech voice for that
+language says the word; without one you hear the old chime. 🎨 switches to the chime only; ♪ turns off everything.
+
+The clips were made with open-licensed (Apache 2.0) speech models: Kokoro-82M for Japanese (`jf_nezumi`)
+and Mandarin (`zf_xiaoyi`), CosyVoice-300M-SFT for Cantonese. Kokoro adds a stray sound before very short
+words, so each was made after a lead-in word that was then cut off. CosyVoice misreads some Cantonese
+words, so 槓 was made from 降 (gong3) and 食糊 from 食滸 (sik6 wu2).
+
 ## Saving
 
 `mahjong-hongkong-save`, `mahjong-taiwan-save`, `mahjong-riichi-save` and `mahjong-solitaire-save` hold

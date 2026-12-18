@@ -172,11 +172,81 @@
     win: () => [0, 4, 7, 12, 16].forEach((s, i) => tone(523 * Math.pow(2, s / 12), .3, 'triangle', .08, i * .09)),
     lose: () => [7, 4, 0].forEach((s, i) => tone(392 * Math.pow(2, s / 12), .3, 'triangle', .06, i * .14)),
   };
+
+  // ---------- spoken calls (clips, or the device's own speech voices) ----------
+  // sayCall(key, seat, backup): call "pon", "chi", "ron"... in a cartoon voice, a little different for each
+  // player. A clip (common/voice/<clips>/<key>.mp3, a slow, normal voice) is played fast, which raises the
+  // whole voice like helium. Without a clip, the device's voice for the game's language speaks with its
+  // pitch raised. backup (a chime) runs instead when calls are off or there is no voice either.
+  // calls: { clips?: folder; langs: language prefixes, best first; words: { key: text to speak } }, from the game.
+  const HELIUM = [1.75, 1.9, 1.6, 1.82];
+  const clips = {};
+  let clipNode = null;
+  function loadClips() {
+    const OAC = window.OfflineAudioContext;
+    if (!calls || !calls.clips || !OAC) return;
+    const dec = new OAC(1, 1, 44100); // decodes without needing a tap first
+    for (const k of Object.keys(calls.words)) {
+      fetch(`../common/voice/${calls.clips}/${k}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+        .then(b => dec.decodeAudioData(b)).then(b => { clips[k] = b; }).catch(() => {}); // then the device's voice
+    }
+  }
+  function playClip(key, seat) {
+    const a = clips[key] && audio(); if (!a) return false;
+    const n = a.createBufferSource(), g = a.createGain();
+    n.buffer = clips[key]; n.playbackRate.value = HELIUM[seat]; g.gain.value = .7;
+    n.connect(g).connect(a.destination); n.start();
+    clipNode = n;
+    return true;
+  }
+  const PITCH = [1.75, 2, 1.5, 1.9], RATE = [1.05, 1.15, 1, 1.1];
+  // Apple's novelty and male voices, which don't sound like children: used only if there is nothing else.
+  const ODD = /^(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Otoya|Hattori)\b/i;
+  let calls = null, speaking = null, primed = false;
+  const synth = () => window.speechSynthesis;
+  const voices = () => { try { return synth().getVoices(); } catch { return []; } };
+  function setupCalls(c) { calls = c; loadClips(); voices(); } // asking once makes Chrome start loading its list
+  function pickVoice() {
+    const all = voices();
+    for (const l of calls.langs) {
+      const vs = all.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(l));
+      // On-device voices first: online ones start late and may ignore the pitch.
+      if (vs.length) return vs.sort((a, b) => (ODD.test(a.name) - ODD.test(b.name)) || (b.localService - a.localService))[0];
+    }
+    return null;
+  }
+  function hush() { speaking = null; if (clipNode) { try { clipNode.stop(); } catch {} clipNode = null; } try { synth().cancel(); } catch {} }
+  function sayCall(key, seat, backup = () => {}) {
+    if (muted) return;
+    const on = !window.Looks || Looks.get('voice') !== 'off';
+    if (on && clipNode) hush();
+    if (on && playClip(key, seat)) return;
+    const v = on && calls && calls.words[key] && window.SpeechSynthesisUtterance && pickVoice();
+    if (!v) { backup(); return; }
+    const u = new SpeechSynthesisUtterance(calls.words[key]);
+    u.voice = v; u.lang = v.lang; u.pitch = PITCH[seat]; u.rate = RATE[seat];
+    let started = false;
+    const fail = () => { if (started || speaking !== u) return; hush(); if (!muted) backup(); };
+    u.onstart = () => { started = true; };
+    u.onerror = fail;
+    if (synth().speaking || synth().pending) hush();
+    speaking = u; // also keeps it from being garbage collected before it is spoken
+    synth().speak(u);
+    setTimeout(fail, 600);
+  }
+  // iPhone/iPad only speak once a tap has started speech: say nothing, silently, on the first tap.
+  ['touchend', 'click', 'keydown'].forEach(e => addEventListener(e, () => {
+    if (primed || muted || !calls || !window.SpeechSynthesisUtterance || !synth()) return;
+    primed = true;
+    const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth().speak(u);
+  }, true));
+  document.addEventListener('visibilitychange', () => { if (document.hidden && speaking) hush(); });
+
   const isMuted = () => muted;
   function setMuted(v) { muted = !!v; store.set('muted', muted ? '1' : '0'); }
   function setupMute(btn) {
     btn.classList.toggle('off', muted);
-    btn.addEventListener('click', () => { muted = !muted; store.set('muted', muted ? '1' : '0'); btn.classList.toggle('off', muted); });
+    btn.addEventListener('click', () => { muted = !muted; store.set('muted', muted ? '1' : '0'); btn.classList.toggle('off', muted); if (muted) hush(); });
   }
 
   // ---------- modal ----------
@@ -285,6 +355,6 @@
 
   window.MahjongUI = {
     $, store, i18n, t, en, applyText, toggleLang, get lang() { return I.lang; }, get strings() { return I.strings[I.lang]; },
-    faceSVG, tileH, backH, audio, SFX, setupMute, isMuted, setMuted, setupLooks, backColors, showModal, hideModal, modalOpen, info, showLog, inEnglish, htmlToText, tileText, layout, remPx, signed, sign,
+    faceSVG, tileH, backH, audio, SFX, setupMute, isMuted, setMuted, setupLooks, backColors, setupCalls, sayCall, showModal, hideModal, modalOpen, info, showLog, inEnglish, htmlToText, tileText, layout, remPx, signed, sign,
   };
 })();

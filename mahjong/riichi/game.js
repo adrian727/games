@@ -167,6 +167,8 @@
     },
   };
 
-  MahjongTable.start({ L, key: 'riichi', help, strings: STRINGS, handMax: 14, scoreTable, scoreDetail, drawBody, info, badgeExtra, pondClass,
+  // Spoken calls, in Japanese whatever the page's language.
+  const calls = { clips: 'riichi', langs: ['ja'], words: { pung: 'ポン！', kong: 'カン！', chow: 'チー！', win: 'ロン！', self: 'ツモ！', riichi: 'リーチ！' } };
+  MahjongTable.start({ L, calls, key: 'riichi', help, strings: STRINGS, handMax: 14, scoreTable, scoreDetail, drawBody, info, badgeExtra, pondClass,
     fmt: num, fmtDelta });
 })();
