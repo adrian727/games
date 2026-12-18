@@ -86,7 +86,7 @@
   const LIGHTS = {
     day: { sky: 0xffffff, ground: 0x4a6a58, amb: 2.2, sun: 0xffffff, power: 1.6, at: [-6, 14, 8], shade: 0.3 },
     warm: { sky: 0xfff0d8, ground: 0x5a4030, amb: 1.7, sun: 0xffc27a, power: 2.1, at: [-11, 9, 6], shade: 0.38 },
-    evening: { sky: 0x8fa6ff, ground: 0x1a1f33, amb: 1.0, sun: 0xffd9a0, power: 2.8, at: [12, 6, -3], shade: 0.5 },
+    evening: { sky: 0xd3daf8, ground: 0x4a4c60, amb: 2.0, sun: 0xffd9a0, power: 2.0, at: [12, 8, -3], shade: 0.45 },
     studio: { sky: 0xffffff, ground: 0xd8dde3, amb: 2.9, sun: 0xffffff, power: 0.7, at: [1, 20, 3], shade: 0.14 },
   };
   let hemi = null, sun = null, floor = null;

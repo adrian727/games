@@ -3,6 +3,9 @@
    so text and buttons stay big (the players include older people). Tile sizes (--t in the hand, --p
    elsewhere) are set by table.js (fitTable) so the whole table fills the screen. */
 html { font-size: clamp(17px, calc(12px + 1.6vmin), 30px); }
+/* Keep browsers' automatic dark mode (Chrome on Android and others) from repainting the tiles black:
+   real tiles are never black. */
+:root { color-scheme: only light; }
 /* Looks (../../looks.js, set in ui.js): the table's colours and the tile backs (which also show as the
    edge under every tile), as variables. Solitaire's 3D board reads the same choices. */
 :root { --felt-a: #1f7a4e; --felt-b: #13573a; --felt-c: #0a3424; --panel-a: #1f6b45; --panel-b: #124430; --shade: rgba(4,20,12,.6);

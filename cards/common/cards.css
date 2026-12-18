@@ -3,6 +3,9 @@
    fit(), through --w (a card's width; its height is 1.4 times that). */
 * { box-sizing: border-box; }
 html { font-size: clamp(17px, calc(12px + 1.6vmin), 30px); }
+/* Keep browsers' automatic dark mode (Chrome on Android and others) from repainting the cards black:
+   real cards are never black. */
+:root { color-scheme: only light; }
 /* Looks (../../looks.js, set in ui.js): the table's colours and the card backs, as variables. */
 :root { --felt-a: #1d7a5a; --felt-b: #135740; --felt-c: #0a3527; --panel-a: #1f6b4d; --panel-b: #124432; --shade: rgba(4,20,12,.6);
   --back: #2c4f9e; --stripe: rgba(255,255,255,.14); }
